@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newtcolorbox{hyp}[1]{colback=blue!4, colframe=blue!55!black, boxrule=0.6pt,
+  arc=2pt, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  fonttitle=\bfseries\small, title={Hypothesis #1}}
+
+\title{\vspace{-1.5cm}Project 2 -- Plan for the performance experiments (part 2b)}
+\author{02616 Large-Scale Modelling}
+\date{\today}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\section*{Key idea}
+One Jacobi update is only about 8 additions, but it has to move a lot of data to
+and from memory. The CPU can add much faster than memory can deliver data, so we
+expect \textbf{memory bandwidth} to limit the speed (\emph{memory-bound}).
+We use the same measure as \texttt{Poisson\_modular.py}:
+\[
+  \text{Mlup/s} = \frac{N^3 \cdot \text{sweeps}}{t_\text{wall}\cdot 10^6},
+  \qquad
+  \text{bandwidth} = \text{Mlup/s} \times \text{bytes per update}.
+\]
+\textbf{Bytes per update.} The minimum is about 32\,B: read $u$ and $f$, write
+$u_\text{new}$, plus the extra read the CPU does before writing to a new cache line.
+Our NumPy line in \texttt{jacobi\_step} builds temporary arrays for every addition,
+so it does 15 array reads and 9 writes, which is \textbf{$\approx$\,190--260\,B per
+update}, or 6--8$\times$ the minimum. We use this number when converting to bandwidth.
+
+\section*{Hardware and limits (DTU HPC)}
+\begin{itemize}
+  \item \textbf{Node:} Lenovo SD530 with 2 $\times$ Intel Xeon Gold 6226R, so 2 sockets
+        $\times$ 16 cores = \textbf{32 cores per node}, with 384 or 768\,GB RAM. This is the
+        largest group of identical nodes in queue \texttt{hpc} (28 nodes). We use only this
+        type so all runs are comparable.
+  \item \textbf{Memory:} each socket has 6 channels of DDR4-2933, which gives
+        $6 \times 2933\,\text{MT/s} \times 8\,\text{B} \approx 141$\,GB/s per socket and
+        \textbf{$\approx$\,282\,GB/s per node} (spec sheet). L3 cache is 22\,MB per socket.
+  \item \textbf{Queue limits:} at most \textbf{100 processes per job} and 72\,h run time.
+        The most we can use is therefore \textbf{3 full nodes = 96 ranks}.
+  \item \textbf{To check on the cluster first:} \texttt{bqueues -l hpc}, \texttt{nodestat -F hpc},
+        \texttt{lscpu}. If the limit is higher, the experiments scale up by adding nodes.
+  \item \textbf{Job settings} (every run, so results are comparable):
+\end{itemize}
+\vspace{-6pt}
+\begingroup\small
+\begin{verbatim}
+  #BSUB -q hpc
+  #BSUB -x                                  # whole nodes, no other users
+  #BSUB -R "select[model == XeonGold6226R]" # same CPU for every run
+  #BSUB -R "span[ptile=32]"                 # ranks per node (16 / 11 for Exp 0c)
+  export OMP_NUM_THREADS=1
+  lscpu > lscpu_$LSB_JOBID.txt
+  mpirun --map-by core --bind-to core python Poisson_parallel.py ...
+\end{verbatim}
+\endgroup
+
+% -------------------------------------------------------------------------
+\section*{Experiment 0 -- Is the code memory-bound?}
+\begin{itemize}
+  \item \textbf{0a, ranks on one node:} large grid $N=960$ ($\approx$\,7\,GB per array),
+        $P = 1, 2, 4, 8, 12, 16, 24, 32$. Two placements: ranks spread over both sockets
+        (\texttt{-{}-map-by socket}) and socket 0 filled first (\texttt{-{}-map-by core}).
+        Reference: STREAM on the same node, and the 282\,GB/s spec.
+  \item \textbf{0b, grid size:} $N = 16, 32, \dots, 1024$ on 1 rank and on a full node
+        (32 ranks). When the three fields ($3 \cdot N^3 \cdot 8$\,B, plus NumPy temporaries)
+        no longer fit in L3, the data must come from memory.
+  \item \textbf{0c, same ranks, more nodes:} $P=32$ placed as 32 ranks on 1 node, 16+16 on
+        2 nodes, and 11+11+10 on 3 nodes (\texttt{span[ptile=32|16|11]}, \texttt{-{}-map-by socket}
+        so both sockets of every node are used), at $N=960$.
+\end{itemize}
+\begin{hyp}{0}
+\begin{itemize}
+  \item \textbf{0a:} Mlup/s grows with more ranks only until memory is saturated, then it
+        \textbf{flattens}, well before all 32 cores are used. At the plateau,
+        Mlup/s $\times$ bytes per update is close to the STREAM bandwidth. Spreading the
+        ranks over both sockets reaches the plateau with fewer ranks.
+  \item \textbf{0b:} Mlup/s is highest when the grid fits in L3 (around $N \lesssim 100$)
+        and drops to a lower, flat level for larger $N$. Very small $N$ is slow because of
+        Python/NumPy call overhead.
+  \item \textbf{0c:} if the code is memory-bound, the \emph{same} 32 ranks run faster on
+        more nodes, because each node adds its own memory channels. If it were compute-bound,
+        all three placements would be equally fast. This is the clearest test of the bottleneck.
+\end{itemize}
+\end{hyp}
+\begin{center}
+  \includegraphics[width=\linewidth]{figures/exp0_memory.png}\\[4pt]
+  \includegraphics[width=\linewidth]{figures/exp0_sweep_nodes.png}
+\end{center}
+
+% -------------------------------------------------------------------------
+\section*{Experiment 1 -- Does the shape of the pieces matter?}
+\begin{itemize}
+  \item Same number of ranks, three shapes: $P=32$ on 1 node ($32{\times}1{\times}1$,
+        $8{\times}4{\times}1$, $4{\times}4{\times}2$) and $P=96$ on 3 nodes
+        ($96{\times}1{\times}1$, $12{\times}8{\times}1$, $6{\times}4{\times}4$).
+        Pencils and cubes use \texttt{MPI.Compute\_dims}.
+  \item Grid sizes $N = 96, 192, 384, 768$ (all divisible by every split). Time the
+        \emph{computing} and the \emph{border exchange} separately.
+  \item Slabs cut along $x$ (axis 0), so their faces are contiguous in memory and can be
+        sent without copying. Faces along $y$ and $z$ must be copied into a buffer first.
+  \item \texttt{Create\_cart(..., reorder=False)}; every rank prints its hostname and cart
+        coordinates, so we can prove where each piece runs.
+  \item \textbf{Network run} ($P=96$, $N=384$): block placement (\texttt{-{}-map-by core}, ranks
+        0--31 on node 1) vs.\ round-robin (\texttt{-{}-map-by node}, rank $r$ on node $r \bmod 3$).
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llccc@{\qquad}cc@{}}
+\toprule
+ & & \multicolumn{3}{c}{busiest rank} & \multicolumn{2}{c}{network data, $P=96$} \\
+$P$ & split & messages & border data & faces copied & block & round-robin \\
+\midrule
+32 & $32{\times}1{\times}1$ & 2 & $2N^2$       & 0 & -- & -- \\
+32 & $8{\times}4{\times}1$  & 4 & $0.75N^2$    & 2 & -- & -- \\
+32 & $4{\times}4{\times}2$  & 5 & $0.56N^2$    & 3 & -- & -- \\
+\midrule
+96 & $96{\times}1{\times}1$ & 2 & $2N^2$       & 0 & $N^2$      & $2N^2$ \\
+96 & $12{\times}8{\times}1$ & 4 & $0.42N^2$    & 2 & $N^2/8$    & $0.42N^2$ \\
+96 & $6{\times}4{\times}4$  & 6 & $0.29N^2$    & 4 & $N^2/16$   & $0.29N^2$ \\
+\bottomrule
+\end{tabular}
+
+{\footnotesize Border data in grid points (8\,B each). With round-robin over 3 nodes no
+neighbour offset (1, 4, 8, 16 ranks) is divisible by 3, so \emph{every} border crosses the network.}
+\end{center}
+
+\begin{hyp}{1}
+\begin{itemize}
+  \item \textbf{Big grids:} all three shapes take about the same time. The border
+        exchange is only $\approx$\,0.1--1\,\% of the data the stencil moves.
+  \item \textbf{Small grids, one node:} the border exchange matters. Cubes send the least
+        data but the most messages (5) and copy 3 faces; slabs send 2 contiguous messages.
+        Every message and copy has a fixed cost in Python/MPI, so \textbf{slabs may be as
+        fast as or faster than cubes}. Cubes' compute can also be slower, because their rows
+        are short ($N/2$ points), so NumPy's per-row overhead weighs more.
+  \item \textbf{Round-robin over 3 nodes:} every border goes over the network, so the
+        amount of data counts (slabs : pencils : cubes $\approx$ 7 : 1.4 : 1).
+        \textbf{Cubes are fastest and slabs slowest.} With block placement only a few borders
+        cross the network and the gap shrinks.
+\end{itemize}
+\end{hyp}
+\begin{center}
+  \includegraphics[width=0.95\linewidth]{figures/exp1_decomposition.png}
+\end{center}
+{\small The lower plot uses exact numbers for the busiest rank of each split. An inner
+piece has 2 neighbours along each cut direction (1 if that direction has only 2 pieces).}
+
+% -------------------------------------------------------------------------
+\section*{Experiment 2 -- How does it scale? (cubes only)}
+\begin{itemize}
+  \item \textbf{Strong scaling:} fixed grid $N=960$, $P = 1, 2, 4, 8, 16, 32$ (1 node),
+        64 (2 nodes), 96 (3 nodes). Ranks are spread over both sockets
+        (\texttt{-{}-map-by socket}) while $P<32$. Also plot speed per node.
+  \item \textbf{Weak scaling:} about $240^3$ points per rank: $P = 1, 8, 27, 64, 96$ with
+        $N = 240, 480, 720, 960, 1104$ (1, 1, 1, 2, 3 nodes). The $6{\times}4{\times}4$ split
+        at $P=96$ is not exactly cubic, so we divide the time by the real number of points per rank.
+\end{itemize}
+\begin{hyp}{2}
+\begin{itemize}
+  \item \textbf{Strong:} speedup follows the number of \emph{nodes}, not ranks.
+        Going from 8 to 32 ranks on one node gives little, because memory is already
+        full. Each extra node adds its own memory and roughly adds one node's worth
+        of speed.
+  \item \textbf{Weak:} ideally the time per sweep is constant. Inside one node it
+        \emph{rises}, because ranks share the memory. Across nodes it stays roughly
+        flat, plus a small network cost.
+\end{itemize}
+\end{hyp}
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{figures/exp2_scaling.png}
+\end{center}
+
+% -------------------------------------------------------------------------
+\section*{How we measure (all experiments)}
+\begin{itemize}
+  \item First check correctness: the parallel result equals the sequential one for
+        small $N$, for every $P$ and shape.
+  \item Fixed number of sweeps, no convergence check while timing (\texttt{-{}-tol 0}).
+        Choose sweeps so that the $P=1$ run takes 3--4 minutes.
+  \item Wall-clock time with \texttt{MPI.Wtime}, with separate timers for computing
+        and border exchange. Report the slowest rank.
+  \item A few warm-up sweeps, 3 repeats, report the median. LSF settings as under \emph{Hardware and limits}.
+\end{itemize}
+
+\end{document}

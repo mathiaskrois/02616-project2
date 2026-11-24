@@ -1,0 +1,218 @@
+"""List every run the job scripts will start, and check them against the report.
+
+    python hpc/list_runs.py
+
+Runs every job script in hpc/jobs with DRY_RUN=1 (nothing is executed), then
+  1. checks that the 75 settings of the report's Table "All experiments" are
+     each covered by exactly one distinct run, and that no run is left over,
+  2. checks that every run is repeated REPEATS times,
+  3. writes hpc/runs.csv and the LaTeX tables experiment_plan/hpc_runs_table.tex
+     and experiment_plan/hpc_coverage_table.tex (input by hpc_test_plan.tex).
+Exits with code 1 if a check fails. Rerun after calibration to fill in sweep counts.
+"""
+import csv
+import math
+import os
+import re
+import subprocess
+import sys
+from collections import OrderedDict
+
+from mpi4py import MPI
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JOBS = ["00_setup", "exp1a_ranks", "exp1b_gridsize", "exp2_shapes_1node", "exp3_weak_1node",
+        "three_nodes"]
+MAP_NAME = {"core": "core", "socket": "socket", "node": "node"}
+
+
+def config_value(name):
+    """Value of NAME=... in hpc/config.sh (or hpc/calibration.env for R1_MLUPS)."""
+    text = open(os.path.join(ROOT, "hpc", "config.sh")).read()
+    calib = os.path.join(ROOT, "hpc", "calibration.env")
+    if os.path.exists(calib):
+        text += "\n" + open(calib).read()
+    values = re.findall(rf'^{name}="?([^"\s#]*)"?', text, flags=re.M)
+    return values[-1] if values else ""
+
+
+def sweeps_for(n, target=None):
+    """Same rule as sweeps_for in hpc/config.sh."""
+    r1 = config_value("R1_MLUPS")
+    if not r1:
+        return f"S({n})"
+    target = float(target or config_value("TARGET_S"))
+    s = int(target * float(r1) * 1e6 / n**3 + 0.5)
+    return str(min(max(s, int(config_value("MIN_SWEEPS"))), int(config_value("MAX_SWEEPS"))))
+
+
+def dims_str(p, dims):
+    if dims == "auto":
+        return "x".join(map(str, MPI.Compute_dims(p, 3)))
+    return dims
+
+
+def bsub_header(job):
+    text = open(os.path.join(ROOT, "hpc", "jobs", job + ".sh")).read()
+    get = lambda pat: (re.search(pat, text) or [None, "?"])[1]
+    return {"n": get(r"#BSUB -n (\d+)"), "ptile": get(r"span\[ptile=(\d+)\]"),
+            "W": get(r"#BSUB -W (\S+)")}
+
+
+def dry_run():
+    env = dict(os.environ, DRY_RUN="1")
+    env.pop("LOCAL", None)
+    runs, extras = [], []
+    for job in JOBS:
+        out = subprocess.run(["bash", os.path.join("hpc", "jobs", job + ".sh")], cwd=ROOT,
+                             env=env, capture_output=True, text=True, check=True).stdout
+        for line in out.splitlines():
+            f = line.split("|")
+            if f[0] == "DRYRUN":
+                _, name, nodes, ptile, exp, variant, p, mp, dims, n, sweeps, rep = f
+                p, nodes, ptile = int(p), int(nodes), int(ptile)
+                if mp.startswith("rankfile_"):            # e.g. rankfile_11+11+10
+                    used = len(mp.split("_")[1].split("+"))
+                    assert sum(map(int, mp.split("_")[1].split("+"))) == p, line
+                elif mp == "node":
+                    used = min(p, nodes)
+                else:
+                    used = math.ceil(p / ptile)
+                runs.append(dict(job=name, exp=exp, variant=variant, P=p, map=mp,
+                                 dims=dims_str(p, dims), N=int(n), nodes=used,
+                                 sweeps=sweeps, rep=int(rep)))
+            elif f[0] == "DRYCHECK":
+                extras.append((f[1], f"correctness check, every split of P = {f[2]}"))
+            elif f[0] == "DRYSTREAM":
+                extras.append((f[1], f"STREAM {f[2]} {f[3]} threads"))
+    return runs, extras
+
+
+def report_settings():
+    """The 75 settings of the report's Table 'All experiments' (scr/experimental.tex)."""
+    cd = lambda p: dims_str(p, "auto")
+    s = []
+    for p in (1, 2, 4, 8, 12, 16, 24, 32):
+        s.append(("1a", "compact", p, cd(p), 960, "core", 1, sweeps_for(960)))
+        s.append(("1a", "spread", p, cd(p), 960, "socket", 1, sweeps_for(960)))
+    for p in (1, 32):
+        for n in (16, 32, 64, 128, 256, 512, 768, 1024):
+            s.append(("1b", "spread", p, cd(p), n, "socket", 1, sweeps_for(n)))
+    for nodes, mp in ((1, "socket"), (2, "rankfile_16+16"), (3, "rankfile_11+11+10")):
+        s.append(("1c", "spread", 32, cd(32), 960, mp, nodes, sweeps_for(960)))
+    shapes = {32: ("32x1x1", "8x4x1", "4x4x2"), 96: ("96x1x1", "12x8x1", "6x4x4")}
+    for p, nodes in ((32, 1), (96, 3)):
+        for n in (96, 192, 384, 768):
+            for d in shapes[p]:
+                s.append(("2", "block", p, d, n, "core", nodes, sweeps_for(n)))
+    for d in shapes[96]:
+        s.append(("2", "round-robin", 96, d, 384, "node", 3, sweeps_for(384)))
+    for p, nodes in ((1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (32, 1), (64, 2), (96, 3)):
+        mp, place = ("socket", "spread") if p < 32 else ("core", "block")
+        s.append(("3 strong", place, p, cd(p), 960, mp, nodes, sweeps_for(960)))
+    for p, n, nodes in ((1, 240, 1), (8, 480, 1), (27, 720, 1), (64, 960, 2), (96, 1104, 3)):
+        mp, place = ("socket", "spread") if p < 32 else ("core", "block")
+        s.append(("3 weak", place, p, cd(p), n, mp, nodes, sweeps_for(240)))
+    return s
+
+
+def tex_map(m):
+    return m.replace("rankfile_", "rank file ")
+
+
+def tex_sweeps(s):
+    return f"${s.replace('S', 's')}$" if s.startswith("S") else s
+
+
+def main():
+    runs, extras = dry_run()
+    repeats = int(config_value("REPEATS"))
+    distinct = OrderedDict()
+    for r in runs:
+        key = (r["P"], r["dims"], r["N"], r["map"], r["nodes"], r["sweeps"])
+        distinct.setdefault(key, dict(r, reps=set()))["reps"].add(r["rep"])
+    ok = True
+
+    i = 0
+    for d in distinct.values():
+        if d["exp"] == "calib":
+            d["id"] = "CAL"
+            continue
+        i += 1
+        d["id"] = f"R{i:02d}"
+        if d["reps"] != set(range(1, repeats + 1)):
+            print(f"FAIL repeats {d['id']} {d['exp']} {d['variant']}: {sorted(d['reps'])}")
+            ok = False
+
+    settings = report_settings()
+    covered = []
+    for row, place, p, dims, n, mp, nodes, sweeps in settings:
+        d = distinct.get((p, dims, n, mp, nodes, sweeps))
+        if d is None:
+            print(f"FAIL report setting not run: Exp {row} {place} P={p} {dims} N={n} nodes={nodes}")
+            ok = False
+        covered.append((row, place, p, dims, n, nodes, d))
+    used = {id(c[-1]) for c in covered if c[-1] is not None}
+    timed = [d for d in distinct.values() if d["exp"] != "calib"]
+    for d in timed:
+        if id(d) not in used:
+            print(f"FAIL run not in the report: {d['id']} {d['exp']} {d['variant']} P={d['P']} N={d['N']}")
+            ok = False
+
+    n_timed = sum(len(d["reps"]) for d in timed)
+    print(f"report settings: {len(settings)}   distinct timed runs: {len(timed)}   "
+          f"timed runs incl. repeats: {n_timed}")
+
+    with open(os.path.join(ROOT, "hpc", "runs.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "job", "exp", "variant", "P", "dims", "N", "nodes", "map", "sweeps", "repeats"])
+        for d in distinct.values():
+            w.writerow([d["id"], d["job"], d["exp"], d["variant"], d["P"], d["dims"], d["N"],
+                        d["nodes"], d["map"], d["sweeps"], len(d["reps"])])
+
+    # LaTeX: runs per job
+    lines = []
+    for job in JOBS:
+        h = bsub_header(job)
+        jr = [d for d in distinct.values() if d["job"] == job.replace("00_", "")]
+        nodes = math.ceil(int(h["n"]) / int(h["ptile"]))
+        lines.append(f"\\subsubsection*{{\\texttt{{{job.replace('_', chr(92) + '_')}.sh}} "
+                     f"--- {nodes} node{'s' if nodes > 1 else ''}, "
+                     f"\\texttt{{-n {h['n']}}}, \\texttt{{ptile={h['ptile']}}}, \\texttt{{-W {h['W']}}}}}")
+        ex = [e for j, e in extras if j == job.replace("00_", "")]
+        if ex:
+            lines.append("Also: " + "; ".join(sorted(set(
+                re.sub(r"STREAM (\w+) \d+ threads", r"STREAM (\1, 1--32 threads)", e) for e in ex))) + ".\n")
+        lines += ["\\begin{center}\\small", "\\begin{tabular}{@{}lllrlrrlr@{}}", "\\toprule",
+                  "Run & Exp. & Variant & $P$ & Split & $N$ & Nodes & \\texttt{-{}-map-by} & Sweeps \\\\",
+                  "\\midrule"]
+        for d in jr:
+            lines.append(f"{d['id']} & {d['exp']} & {d['variant'].replace('_', chr(92) + '_')} & {d['P']} & "
+                         f"${d['dims'].replace('x', chr(92) + 'times ')}$ & {d['N']} & {d['nodes']} & "
+                         f"{tex_map(d['map'])} & {tex_sweeps(d['sweeps'])} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}", "\\end{center}", ""]
+    with open(os.path.join(ROOT, "experiment_plan", "hpc_runs_table.tex"), "w") as f:
+        f.write("% generated by hpc/list_runs.py -- do not edit by hand\n" + "\n".join(lines))
+
+    # LaTeX: coverage of the report table
+    lines = ["\\begin{longtable}{@{}rllrlrrl@{}}", "\\toprule",
+             "\\# & Exp. & Placement & $P$ & Split & $N$ & Nodes & Run \\\\", "\\midrule", "\\endhead"]
+    for i, (row, place, p, dims, n, nodes, d) in enumerate(covered, 1):
+        run = d["id"] if d else "\\textbf{missing}"
+        own_exp = {"1a": "exp1a", "1b": "exp1b", "1c": "exp1c", "2": "exp2",
+                   "3 strong": "exp3strong", "3 weak": "exp3weak"}[row]
+        if d is not None and d["exp"] != own_exp:
+            run += f" (same run as Exp {d['exp'][3:]} {d['variant']})"
+        lines.append(f"{i} & {row} & {place} & {p} & ${dims.replace('x', chr(92) + 'times ')}$ & "
+                     f"{n} & {nodes} & {run} \\\\")
+    lines += ["\\bottomrule", "\\end{longtable}"]
+    with open(os.path.join(ROOT, "experiment_plan", "hpc_coverage_table.tex"), "w") as f:
+        f.write("% generated by hpc/list_runs.py -- do not edit by hand\n" + "\n".join(lines) + "\n")
+
+    print("wrote hpc/runs.csv, experiment_plan/hpc_runs_table.tex, experiment_plan/hpc_coverage_table.tex")
+    print("ALL CHECKS OK" if ok else "CHECKS FAILED")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

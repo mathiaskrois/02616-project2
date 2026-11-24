@@ -1,0 +1,182 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newtcolorbox{keybox}[1]{colback=blue!4, colframe=blue!55!black, boxrule=0.6pt,
+  arc=2pt, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  fonttitle=\bfseries\small, title={#1}}
+
+\title{\vspace{-1.5cm}Project 2 -- The setup, illustrated\\[2pt]
+  \large From the Poisson grid to cores, sockets, nodes and memory}
+\author{02616 Large-Scale Modelling}
+\date{\today}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+This document explains, with drawings, \emph{what} runs \emph{where} in our experiments.
+It is a companion to \texttt{experiment\_plan.pdf}. The hardware numbers come from the DTU HPC
+web pages and the Intel spec sheet. Check them on the cluster before trusting them in the report
+(Section~\ref{sec:check}).
+
+% -------------------------------------------------------------------------
+\section{The problem as the computer sees it}
+\begin{center}
+  \includegraphics[width=\linewidth]{figures/setup_problem.png}
+\end{center}
+\begin{itemize}
+  \item The cube $[-1,1]^3$ becomes an $(N+2)^3$ grid: $N$ inner points per side plus one
+        boundary layer on each side. Only the inner points change.
+  \item One \emph{update} (one lattice update, ``lup'') reads 6 neighbours and $f$, and writes one
+        new value: about 8 floating-point operations.
+  \item Three arrays live in memory: \texttt{U}, \texttt{F}, \texttt{Unew}. At $N=960$ each is
+        7.1\,GB. One sweep touches all of them once, so one sweep at $N=960$ moves
+        $960^3 \times (190\text{--}260)$\,B $\approx$ \textbf{170--230\,GB}. That takes at least
+        0.6--0.8\,s on one node even at the full 282\,GB/s.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{The hardware: cluster $\rightarrow$ node $\rightarrow$ socket $\rightarrow$ core}
+\begin{center}
+  \includegraphics[width=\linewidth]{figures/setup_hardware.png}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Level & What it is & Numbers (Xeon Gold 6226R nodes) \\
+\midrule
+Core      & runs one MPI rank           & 2.9\,GHz base; own L1 (32\,KB) and L2 (1\,MB) cache \\
+Socket    & one CPU chip with 16 cores  & 22\,MB L3 shared; 6 memory channels $\approx$ 141\,GB/s \\
+Node      & one computer, 2 sockets     & 32 cores; 384 or 768\,GB RAM; $\approx$ 282\,GB/s memory \\
+Socket link & UPI between the 2 sockets & 2 links $\times$ 10.4\,GT/s $\approx$ 42\,GB/s each way \\
+Cluster   & nodes joined by a network   & we may use 3 nodes = 96 ranks (100 processes/job limit) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keybox}{The idea in one sentence}
+Each socket has its own ``memory pipe''. The cores on a socket share it, and a rank works fastest
+on data in its own socket's memory. The more sockets (and nodes) we use, the more memory
+bandwidth we get. Messages are cheapest inside a socket, cost more between sockets (UPI), and
+cost most between nodes (network).
+\end{keybox}
+
+% -------------------------------------------------------------------------
+\section{Why memory is the limit (roofline)}
+\begin{center}
+  \includegraphics[width=0.88\linewidth]{figures/setup_roofline.png}
+\end{center}
+\begin{itemize}
+  \item \emph{Arithmetic intensity} = FLOP per byte moved. Our NumPy stencil does
+        $8 / (190\text{--}260) \approx 0.03$--$0.04$\,FLOP/B. The node can do
+        $\approx$\,3.0\,TFLOP/s (nominal; real AVX-512 clocks are lower) but only move 282\,GB/s,
+        so any code below $\approx$\,11\,FLOP/B is memory-bound. We are about 300$\times$ below that.
+  \item \textbf{Upper limit for our code: $\approx$\,1100--1500\,Mlup/s per node} (about 3$\times$
+        that on 3 nodes). STREAM usually reaches 75--90\,\% of the spec bandwidth, so the measured
+        plateau should sit below this.
+  \item A perfect stencil (32\,B per update) could reach $\approx$\,8800\,Mlup/s per node. The gap
+        between the two is the price of NumPy's temporary arrays, which is worth discussing in the report.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{From ranks to cores: where does each piece of the cube run?}
+\begin{center}
+  \includegraphics[width=\linewidth]{figures/setup_placement.png}
+\end{center}
+\begin{itemize}
+  \item \texttt{Create\_cart(dims=[6,4,4], reorder=False)} numbers the pieces row by row:
+        rank $= (i\cdot 4 + j)\cdot 4 + k$. Rank 21 sits at $(1,1,1)$ and has 6 neighbours:
+        $\pm 16$ ($x$), $\pm 4$ ($y$) and $\pm 1$ ($z$).
+  \item The \texttt{mpirun -{}-map-by} option decides which core each rank number lands on.
+        The same program then talks over very different links:
+        \begin{itemize}
+          \item \textbf{block} (\texttt{core}): 4 neighbours on the same socket, 1 over UPI,
+                1 over the network;
+          \item \textbf{socket}: 3 / 2 / 1;
+          \item \textbf{round-robin} (\texttt{node}): all 6 over the network. No neighbour offset
+                (1, 4, 16) is divisible by 3, so every neighbour is on another node.
+        \end{itemize}
+  \item This is the network test in Experiment 1. Every rank prints its hostname and cart
+        coordinates, so we can confirm the placement.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{Ghost layers and messages}
+\begin{center}
+  \includegraphics[width=\linewidth]{figures/setup_halo.png}
+\end{center}
+\begin{itemize}
+  \item Each rank stores its own piece plus one \emph{ghost layer} on every side. Each sweep it
+        (1) sends its edge layers to its neighbours and receives theirs into the ghost layers,
+        then (2) updates its own points. Every send and receive is one message. Non-blocking
+        \texttt{Isend}/\texttt{Irecv} must be finished with \texttt{Waitall}.
+  \item NumPy arrays are stored in C order: the last index ($z$) is contiguous. A face at fixed
+        $i$ is one block in memory and can be sent directly. Faces at fixed $j$ or $k$ are spread
+        out and must be copied into a buffer first. Slabs (cut along $x$) never need copying.
+        Cubes copy up to 4 faces per sweep.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{The experiments, drawn on the hardware}
+\begin{center}
+  \includegraphics[width=0.93\linewidth]{figures/setup_occupancy.png}
+\end{center}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Exp & What changes & $P$ & $N$ & Nodes & \texttt{map-by} & Configs \\
+\midrule
+0a & ranks on 1 node & 1, 2, 4, 8, 12, 16, 24, 32 & 960 & 1 & core, socket & 16 \\
+0b & grid size & 1, 32 & 16, 32, \dots, 512, 768, 1024 & 1 & socket & 16 \\
+0c & nodes, same ranks & 32 & 960 & 1, 2, 3 & socket & 3 \\
+1  & piece shape & 32 & 96, 192, 384, 768 & 1 & core & 12 \\
+1  & piece shape & 96 & 96, 192, 384, 768 & 3 & core & 12 \\
+1  & network placement & 96 & 384 & 3 & node & 3 \\
+2  & strong scaling & 1, 2, 4, 8, 16, 32, 64, 96 & 960 & 1--3 & socket\,/\,core$^*$ & 8 \\
+2  & weak scaling & 1, 8, 27, 64, 96 & 240, 480, 720, 960, 1104 & 1--3 & socket\,/\,core$^*$ & 5 \\
+\midrule
+\multicolumn{6}{@{}l}{Total configurations (each repeated 3 times $\Rightarrow$ 225 runs)} & 75 \\
+\bottomrule
+\end{tabular}
+
+{\footnotesize $^*$ socket while $P<32$ (use both memory systems), core for full nodes.}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Memory fits easily.} The largest run ($N=1104$) needs 3 arrays $\times$ 10.8\,GB
+        plus NumPy temporaries, spread over 3 nodes with $\ge$\,384\,GB each. The largest
+        single-rank run ($N=1024$, 8.6\,GB per array) also fits on one node.
+  \item \textbf{Time.} Choose the sweep count so the $P=1$ run takes 3--4 minutes. Runs at
+        $P=96$ then take only seconds, so the 3 repeats and warm-up sweeps matter.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{What to check on the cluster before the first run}\label{sec:check}
+\begin{itemize}
+  \item \texttt{bqueues -l hpc}: process limit per job (we assume 100) and run-time limit (72\,h).
+  \item \texttt{nodestat -F hpc} and \texttt{lshosts -w | grep 6226R}: how many 6226R nodes there
+        are, and the exact model string for \texttt{select[model == ...]}.
+  \item \texttt{lscpu} inside a job: sockets, cores per socket, hyper-threading, L1/L2/L3 sizes,
+        and NUMA layout.
+  \item \texttt{ibstat} (or ask HPC support): network type and speed. This document draws ``a network''
+        without assuming InfiniBand or a specific speed.
+  \item STREAM triad on 1 core, 1 socket and 1 node: the measured bandwidth we compare against.
+\end{itemize}
+
+\end{document}
