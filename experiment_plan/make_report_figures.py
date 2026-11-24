@@ -1,10 +1,6 @@
-"""Report-sized figures (text width ≈ 14 cm) for the 'Experimental setup' section.
+"""smaller versions of the figures for the report
 
-Run:  python make_report_figures.py
-  -> ../02616___Large_scale_Modelling___Project_2/Billeder/report_*.png
-
-Same palette, numbers and helpers as make_figures.py / make_setup_figures.py,
-but smaller canvases and larger fonts so the text stays readable at text width.
+python make_report_figures.py  -> ../02616___Large_scale_Modelling___Project_2/Billeder/report_*.png
 """
 from pathlib import Path
 
@@ -20,11 +16,11 @@ from make_setup_figures import AQUA_LIGHT, AQUA, box, arrow
 OUT = Path(__file__).parent.parent / "02616___Large_scale_Modelling___Project_2" / "Billeder"
 OUT.mkdir(exist_ok=True)
 plt.rcParams.update({"font.size": 9.5, "savefig.dpi": 250})
-W = 7.2                                         # figure width in inches
+W = 7.2                                         # inches
 
 
 # ---------------------------------------------------------------------------
-# Hardware: one node, simplified
+# hardware
 # ---------------------------------------------------------------------------
 def fig_hardware():
     fig, ax = plt.subplots(figsize=(W, 4.3))
@@ -103,7 +99,7 @@ def fig_roofline():
 
 
 # ---------------------------------------------------------------------------
-# Decompositions: shapes (P = 32) + exact border data
+# decompositions P = 32
 # ---------------------------------------------------------------------------
 def fig_decomposition():
     fig = plt.figure(figsize=(W, 5.0))
@@ -150,7 +146,7 @@ def fig_decomposition():
 
 
 # ---------------------------------------------------------------------------
-# Rank placement for the network test (P = 96 cubes): block vs round-robin
+# block vs round robin (P = 96)
 # ---------------------------------------------------------------------------
 def fig_placement():
     dims, focus = (6, 4, 4), 21
@@ -183,7 +179,7 @@ def fig_placement():
 
 
 # ---------------------------------------------------------------------------
-# Expected shapes (sketches) for experiments 1a, 1c and 3
+# expected results 1a, 1c, 3
 # ---------------------------------------------------------------------------
 def fig_expectations():
     fig, axs = plt.subplots(1, 3, figsize=(W, 2.5), gridspec_kw={"width_ratios": [1.15, 0.8, 1.15],

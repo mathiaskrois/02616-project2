@@ -1,14 +1,9 @@
-"""Figures for the 2b experiment plan.
+"""figures for the experiment plan (2b)
 
-Run:  python make_figures.py
-  -> figures/exp0_memory.png, exp0_sweep.png, exp0_nodes.png,
-     exp1_decomposition.png, exp2_scaling.png
+python make_figures.py  -> figures/exp*.png
 
-Target hardware: DTU HPC queue `hpc`, nodes with 2x Xeon Gold 6226R (2 sockets x 16 cores
-= 32 cores/node), max 100 processes per job -> at most 3 full nodes = 96 ranks.
-
-Curves marked "sketch" are hypotheses (expected shape only, no data).
-The halo numbers in exp1 are exact, computed for the busiest rank of each decomposition.
+nodes are 2x Xeon Gold 6226R (32 cores), max 100 procs per job so max 3 nodes = 96 ranks
+the "sketch" curves are just what we expect, not data. halo numbers in exp1 are exact
 """
 from itertools import product
 from pathlib import Path
@@ -59,7 +54,7 @@ def sketch_tag(fig):
 # Decomposition helpers
 # ---------------------------------------------------------------------------
 def compute_dims(P, ndims):
-    """Most balanced factorisation of P into ndims factors, largest first (like MPI.Compute_dims)."""
+    """same as MPI.Compute_dims (most even split)"""
     best = None
     for f in product(range(1, P + 1), repeat=ndims - 1):
         last, rem = divmod(P, int(np.prod(f)))
@@ -72,10 +67,7 @@ def compute_dims(P, ndims):
 
 
 def busiest_rank(dims, N):
-    """(messages, border points) for the rank with the most neighbours.
-
-    Split along axis d into p pieces: an inner piece has 2 neighbours along d (1 if p == 2).
-    """
+    """messages and border points for the rank with most neighbours"""
     sub = [N / p for p in dims]
     msgs, points = 0, 0.0
     for d, p in enumerate(dims):
@@ -89,7 +81,7 @@ def busiest_rank(dims, N):
 
 
 # ---------------------------------------------------------------------------
-# 3D helper: draw a cube split into px*py*pz subdomains, coloured per subdomain
+# draw cube split in px*py*pz pieces
 # ---------------------------------------------------------------------------
 def draw_split_cube(ax, dims, color_of, title):
     px, py, pz = dims
@@ -99,7 +91,7 @@ def draw_split_cube(ax, dims, color_of, title):
         for j in range(py):
             for k in range(pz):
                 colors[i, j, k] = color_of(i, j, k)
-    # voxel edges scaled so the whole thing is a unit cube
+    # scale to unit cube
     x, y, z = np.indices((px + 1, py + 1, pz + 1)).astype(float)
     ax.voxels(x / px, y / py, z / pz, filled, facecolors=colors,
               edgecolor="white", linewidth=0.6 if px * py * pz > 40 else 0.8)
@@ -116,7 +108,7 @@ def fig_exp0():
     fig, (axL, axR) = plt.subplots(1, 2, figsize=(10, 3.8),
                                    gridspec_kw={"width_ratios": [1, 1.25]})
 
-    # Left: node sketch -- 2 sockets x 16 cores, each socket with its own memory pipe
+    # left: node drawing
     axL.set_xlim(0, 10)
     axL.set_ylim(0, 7)
     axL.set_axis_off()
@@ -141,7 +133,7 @@ def fig_exp0():
     axL.text(5.9, 6.22, "■", color=BLUE, fontsize=11.2)
     axL.text(6.25, 6.25, "= core running a rank", fontsize=10, color=INK2)
 
-    # Right: expected performance vs ranks (sketch)
+    # right: expected perf vs ranks
     P = np.linspace(1, 32, 200)
     per_core = 1.0                       # one rank's speed (arbitrary units)
     socket_cap = 5.0                     # one socket's memory limit in "ranks worth"
@@ -187,7 +179,7 @@ def fig_exp0_sweep_nodes():
     fig, (axS, axN) = plt.subplots(1, 2, figsize=(10, 3.8),
                                    gridspec_kw={"width_ratios": [1.35, 1]})
 
-    # Left: Mlup/s vs N, 1 rank and full node (sketch, log-log)
+    # left: Mlup/s vs N
     N = np.logspace(np.log2(16), np.log2(1024), 200, base=2)
     n_cache = 100                                     # ≈ where 3 fields stop fitting in L3
 
@@ -218,7 +210,7 @@ def fig_exp0_sweep_nodes():
     axS.set_ylabel("performance (Mlup/s, log)")
     axS.set_title("0b: speed drops when the grid leaves cache", fontsize=13.1, loc="left")
 
-    # Right: 32 ranks on 1, 2, 3 nodes (sketch, same saturation model as exp0)
+    # right: 32 ranks on 1/2/3 nodes
     cap = 6.0
     nodes = np.array([1, 2, 3])
     ranks_per_node = 32 / nodes
@@ -263,7 +255,7 @@ def fig_exp1():
     fig.text(0.5, 0.965, "P = 32 on one node  ·  blue = busiest rank", ha="center",
              fontsize=10.6, color=INK2)
 
-    # Bottom: exact halo data sent by the busiest rank per sweep, N = 768
+    # bottom: halo data for busiest rank, N = 768
     ax = fig.add_subplot(gs[1, :])
     N, B = 768, 8
     P = np.array([8, 16, 32, 64, 96])
@@ -328,7 +320,7 @@ def fig_exp2():
     fig.text(0.5, 0.95, "same total grid (N = 960), cut into more and more pieces  ·  "
              "blue = node 1, orange = node 2, green = node 3", ha="center", fontsize=10.6, color=INK2)
 
-    # Strong scaling sketch
+    # strong scaling
     axS = fig.add_subplot(gs[1, :5])
     P = np.arange(1, MAX_RANKS + 1)
     cap = 6.0                                           # one node ≈ 6 single-rank speeds (assumption)
@@ -355,7 +347,7 @@ def fig_exp2():
     axS.set_ylabel("speedup vs 1 rank")
     axS.set_title("Strong scaling: speedup follows nodes", fontsize=13.1, loc="left")
 
-    # Weak scaling sketch: time per sweep with ≈240^3 per rank
+    # weak scaling, ~240^3 per rank
     axW = fig.add_subplot(gs[1, 5:])
     Pw = np.array([1, 8, 27, 64, 96])
     t = []

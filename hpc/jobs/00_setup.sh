@@ -9,15 +9,15 @@
 #BSUB -W 1:00
 #BSUB -o results/lsf_setup_%J.out
 #BSUB -e results/lsf_setup_%J.err
-# Job 00 - setup, 1 node.
-#   1. environment and lscpu
-#   2. correctness: every split of P = 32 against the sequential code
-#   3. calibration: one rank, N = 960, 5 sweeps, 3 times -> R1_MLUPS (median)
-#      written to hpc/calibration.env, which sets the sweep counts of all other jobs
+# setup job, 1 node
+# - env + lscpu
+# - check_parallel with P = 32
+# - calibration: 1 rank, N = 960, 5 sweeps x3 -> R1_MLUPS (median) in hpc/calibration.env
+#   (the other jobs use it for the sweeps)
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 job_init setup 1 32
 
-run_check 32 "$MAP_BLOCK" || exit 1    # no calibration (and no dependent jobs) if wrong
+run_check 32 "$MAP_BLOCK" || exit 1    # stop if check fails
 
 for rep in 1 2 3; do
     run_case calib single 1 "$MAP_SPREAD" auto 960 5 "$rep"

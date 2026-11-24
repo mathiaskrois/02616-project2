@@ -24,7 +24,7 @@ def parse_args():
 
 #  Allocate memory -------------------------------------------------------
 def allocate_fields(N):
-    """Arrays of shape (N+2)^3: N interior points + 1 boundary layer on each side."""
+    """(N+2)^3 arrays, N interior points + boundary"""
     shape = (N + 2, N + 2, N + 2)
     U = np.zeros(shape)
     Unew = np.zeros(shape)
@@ -34,28 +34,28 @@ def allocate_fields(N):
 
 # Initialize fields --------------------------------------------------------
 def grid(N):
-    """Coordinates of all (N+2)^3 grid points, boundaries included."""
+    """coords of all points incl boundary"""
     x = np.linspace(-1, 1, N + 2)
     return np.meshgrid(x, x, x, indexing="ij")
 
 
 def fill_F(F, N):
-    """Source term f = 3 pi^2 sin(pi x) sin(pi y) sin(pi z)."""
+    """f = 3 pi^2 sin(pi x) sin(pi y) sin(pi z)"""
     X, Y, Z = grid(N)
     F[:] = 3 * np.pi**2 * np.sin(np.pi * X) * np.sin(np.pi * Y) * np.sin(np.pi * Z)
 
 
 def initialize_fields(U, Unew, F, N):
-    """Initial guess u = 0, Dirichlet boundary u = 0, fill f. Returns grid spacing h."""
+    """u = 0 everywhere (also boundary), fill f, returns h"""
     U[:] = 0.0      # initial guess and boundary values
-    Unew[:] = 0.0   # boundary layer of Unew must hold the same boundary values
+    Unew[:] = 0.0   # Unew needs the boundary too
     fill_F(F, N)
     return 2.0 / (N + 1)
 
 
 # Jacobi iterator -----------------------------------------------------------
 def jacobi_step(U, Unew, F, h):
-    """One Jacobi sweep of the 7-point stencil, writes into Unew."""
+    """one jacobi sweep (7 point stencil) into Unew"""
     Unew[1:-1, 1:-1, 1:-1] = (1 / 6) * (
           U[ :-2, 1:-1, 1:-1] + U[2:  , 1:-1, 1:-1]   # x-1, x+1
         + U[1:-1,  :-2, 1:-1] + U[1:-1, 2:  , 1:-1]   # y-1, y+1
@@ -65,10 +65,10 @@ def jacobi_step(U, Unew, F, h):
 
 
 def jacobi(U, Unew, F, h, max_iter, tol):
-    """Iterate until max|U_new - U_old| < tol or max_iter sweeps.
+    """jacobi until max|Unew - U| < tol or max_iter
 
-    tol <= 0 disables the convergence check (fixed number of sweeps, for timing).
-    Returns (U, sweeps, elapsed_seconds).
+    tol <= 0 -> no convergence check (fixed sweeps, for timing)
+    returns U, sweeps, elapsed
     """
     start = time.perf_counter()
     for it in range(max_iter):

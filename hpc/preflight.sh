@@ -1,6 +1,6 @@
 #!/bin/bash
-# Run on the login node before submitting anything:  bash hpc/preflight.sh
-# Checks the facts the job scripts rely on and warns about mismatches.
+# run on login node before submitting:  bash hpc/preflight.sh
+# checks queue, cpu model, slots and modules
 cd "$(dirname "$0")/.." && source hpc/config.sh
 mkdir -p "$RESULTS_DIR"
 warn=0

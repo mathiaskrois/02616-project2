@@ -1,9 +1,8 @@
-"""Illustrations of the whole setup (problem, hardware, rank placement, ghost layers, experiments).
+"""drawings of the setup for setup_illustrated.tex
 
-Run:  python make_setup_figures.py   -> figures/setup_*.png   (used by setup_illustrated.tex)
+python make_setup_figures.py  -> figures/setup_*.png
 
-Hardware numbers are for DTU HPC queue `hpc` nodes with 2x Intel Xeon Gold 6226R
-(Intel spec sheet). Verify on the cluster with lscpu / ibstat / bqueues -l hpc.
+hardware numbers from the intel spec sheet (Xeon Gold 6226R), check on the cluster
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,12 +15,12 @@ from make_figures import (AXIS, AQUA, BLUE, BLUE_LIGHT, GRID, INK, INK2, MUTED, 
 OUT = mf.OUT
 AQUA_LIGHT = "#cdeee1"
 
-# Hardware facts (Xeon Gold 6226R, 2 sockets per node) -----------------------
+# hardware (6226R)
 CORES_PER_SOCKET, SOCKETS, NODES = 16, 2, 3
 GHZ = 2.9
-MEM_BW_SOCKET = 6 * 2933e6 * 8 / 1e9            # GB/s  (6 channels DDR4-2933)
-MEM_BW_NODE = SOCKETS * MEM_BW_SOCKET            # ≈ 282 GB/s
-PEAK_NODE = CORES_PER_SOCKET * SOCKETS * GHZ * 32  # GFLOP/s: 2 AVX-512 FMA units x 8 doubles x 2
+MEM_BW_SOCKET = 6 * 2933e6 * 8 / 1e9            # GB/s, 6 channels
+MEM_BW_NODE = SOCKETS * MEM_BW_SOCKET            # ~282
+PEAK_NODE = CORES_PER_SOCKET * SOCKETS * GHZ * 32  # GFLOP/s (avx512)
 FLOP_PER_LUP = 8
 
 
@@ -233,7 +232,7 @@ NODE_W, NODE_H = 7.6, 2.7
 
 
 def draw_mini_node(ax, x0, y0, label, tile_fc, tile_text=None, tile_tc=None, ec=AXIS):
-    """tile_fc(socket, core) -> colour; tile_text(socket, core) -> str or None."""
+    """tile_fc and tile_text are functions of (socket, core)"""
     box(ax, x0, y0, NODE_W, NODE_H, fc="white", ec=ec, r=0.12)
     ax.text(x0 + 0.12, y0 + NODE_H - 0.12, label, fontsize=8.6, va="top", color=INK2)
     tw, th, g = 0.405, 0.78, 0.04
@@ -406,7 +405,7 @@ def fig_halo():
 # 6. The experiments drawn on the hardware (which cores are busy)
 # ---------------------------------------------------------------------------
 def busy_set(P, nodes, policy):
-    """Set of (node, socket, core) used by P ranks spread evenly over `nodes` nodes."""
+    """which (node, socket, core) are used"""
     used = set()
     per = [P // nodes + (1 if n < P % nodes else 0) for n in range(nodes)]
     for n, cnt in enumerate(per):

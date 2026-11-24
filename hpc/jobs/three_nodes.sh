@@ -9,15 +9,11 @@
 #BSUB -W 5:00
 #BSUB -o results/lsf_three_nodes_%J.out
 #BSUB -e results/lsf_three_nodes_%J.err
-# All runs on 3 full nodes (96 slots, 32 per node), block placement unless noted.
-# Holding all 96 slots keeps the 3 nodes to ourselves (queue hpc does not accept -x).
-#   correctness: every split of P = 96 against the sequential code
-#   Exp 1c (2): the same 32 ranks (4x4x2), N = 960, spread, on 2 nodes (16 + 16) and
-#               3 nodes (11 + 11 + 10) via rank files; the 1-node point is Exp 1a spread P=32
-#   Exp 2, P = 96 (12): slabs 96x1x1, pencils 12x8x1, cubes 6x4x4; N = 96..768
-#   Exp 2, round-robin (3): same shapes, N = 384, --map-by node
-#   Exp 3 strong (2): P = 64 (4x4x4, fills nodes 1-2) and 96 (6x4x4), N = 960
-#   Exp 3 weak (2): P = 64, N = 960 and P = 96, N = 1104, sweeps_for 240
+# everything on 3 nodes (96 slots). we take all slots so we have the nodes alone (no -x in hpc)
+# - check_parallel P = 96
+# - exp 1c: 32 ranks on 2 nodes (16+16) and 3 nodes (11+11+10) w rankfiles
+# - exp 2 P = 96: 96x1x1, 12x8x1, 6x4x4, N = 96..768 + round robin at N = 384
+# - exp 3 strong P = 64, 96 (N = 960) and weak P = 64, 96 (N = 960, 1104)
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 job_init three_nodes 3 32
 

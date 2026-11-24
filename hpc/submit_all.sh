@@ -1,9 +1,8 @@
 #!/bin/bash
-# Submit the experiment jobs.
-#   bash hpc/submit_all.sh                     all jobs (needs hpc/calibration.env from 00_setup)
-#   bash hpc/submit_all.sh exp1a_ranks         only the named job(s)
-#   bash hpc/submit_all.sh --after <jobid> ... queue now, start when setup job <jobid> is done;
-#                                              the jobs read the calibration when they start
+# submit the jobs
+#   bash hpc/submit_all.sh                     all (needs calibration.env from 00_setup)
+#   bash hpc/submit_all.sh exp1a_ranks         only some
+#   bash hpc/submit_all.sh --after <jobid> ... wait for setup job to finish
 cd "$(dirname "$0")/.." && source hpc/config.sh
 
 after=""

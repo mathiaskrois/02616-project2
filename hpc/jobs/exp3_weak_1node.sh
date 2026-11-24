@@ -9,10 +9,8 @@
 #BSUB -W 3:00
 #BSUB -o results/lsf_exp3_weak_1node_%J.out
 #BSUB -e results/lsf_exp3_weak_1node_%J.err
-# Exp 3 - weak scaling, the part that fits on 1 node (3 of 5 settings), spread.
-#   ~240^3 points per rank: P = 1, 8, 27 with N = 240, 480, 720 (cubes).
-#   One fixed sweep count for all weak runs: sweeps_for 240.
-#   P = 64 and 96 run in three_nodes.sh with the same sweep count.
+# exp 3 weak scaling on 1 node (P = 1, 8, 27), ~240^3 points per rank
+# same sweeps for all (sweeps_for 240). P = 64 and 96 are in three_nodes.sh
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 job_init exp3_weak_1node 1 32
 

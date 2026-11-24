@@ -1,15 +1,11 @@
-"""Correctness check: Poisson_parallel must give exactly the same field as Poisson_modular.
+"""check that Poisson_parallel gives exactly the same as Poisson_modular
 
-Run with any number of ranks, e.g.
     mpirun -n 8  python check_parallel.py
     mpirun -n 32 python check_parallel.py --sweeps 20
 
-For the given P it tries every way to split the grid into dx*dy*dz = P blocks
-(slabs, pencils and cubes, along every axis), on a grid size that divides evenly
-and one that does not, with a fixed number of sweeps (tol = 0) and once with the
-convergence check on. Each parallel result is gathered on rank 0 and compared
-point by point with the sequential code. Prints one line per case and exits
-with code 1 if any case differs.
+tries all splits dx*dy*dz = P, for one N that divides evenly and one that doesnt,
+with fixed sweeps (tol = 0) and once with tol. rank 0 gathers the field and compares
+it with the sequential one. exit code 1 if anything is different
 """
 import argparse
 import contextlib
@@ -24,14 +20,14 @@ import Poisson_parallel as par
 
 
 def all_splits(P):
-    """Every (dx, dy, dz) with dx*dy*dz == P."""
+    """all (dx, dy, dz) with dx*dy*dz = P"""
     return [(a, b, P // (a * b))
             for a in range(1, P + 1) if P % a == 0
             for b in range(1, P // a + 1) if (P // a) % b == 0]
 
 
 def run_parallel(world, dims, N, sweeps, tol):
-    """Run the parallel solver on a cart with this split; rank 0 gets the global field."""
+    """run the parallel solver with this split, rank 0 gets the whole field"""
     cart = world.Create_cart(list(dims), periods=[False, False, False])
     coords = cart.Get_coords(cart.rank)
     lefts, rights, starts, n_locals = [], [], [], []
@@ -77,9 +73,9 @@ def main():
     world = MPI.COMM_WORLD
     P = world.size
     splits = all_splits(P)
-    # smallest grid every split can handle, one even and one uneven size
+    # N has to be >= the biggest split. one N divisible by P and one not
     base = max(24, max(max(s) for s in splits))
-    N_even = base + (-base) % P                              # divisible by P, so by every split
+    N_even = base + (-base) % P                              # divisible by P
     N_odd = N_even + 1
     cases = [(N_even, args.sweeps, 0.0), (N_odd, args.sweeps, 0.0), (min(N_odd, 31), 10000, args.tol)]
 
@@ -92,7 +88,7 @@ def main():
             reference[(N, tol)] = run_sequential(N, sweeps, tol)
         for dims in splits:
             if N < max(dims):
-                continue                                     # some ranks would get no points
+                continue                                     # N too small for this split
             G, iters = run_parallel(world, dims, N, sweeps, tol)
             if world.rank == 0:
                 U_seq, iters_seq = reference[(N, tol)]

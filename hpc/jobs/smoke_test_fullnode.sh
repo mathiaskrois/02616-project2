@@ -9,12 +9,11 @@
 #BSUB -W 0:20
 #BSUB -o results_smoke/lsf_smoke_fullnode_%J.out
 #BSUB -e results_smoke/lsf_smoke_fullnode_%J.err
-# Second functional test: 2 FULL nodes (2 sockets x 12 cores each, a node type that is
-# usually free), like the real jobs hold full XeonGold6226R nodes.
-#   - spread (--map-by socket) and compact inside a full node
-#   - rank file over 2 nodes using both sockets (4 + 4, as Exp 1c)
-#   - memory limit over ~90 s: one rank using ~5.4 GB with 2 GB per slot
-# Submit from the project folder:  mkdir -p results_smoke && bsub < hpc/jobs/smoke_test_fullnode.sh
+# test 2: 2 full nodes (2x12 cores, usually free) like the real jobs
+# - spread and compact on a full node
+# - rankfile over 2 nodes (4+4)
+# - memory test again but longer (~90 s)
+# mkdir -p results_smoke && bsub < hpc/jobs/smoke_test_fullnode.sh
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 RESULTS_DIR="$PROJECT_DIR/results_smoke"
 job_init smoke_test 2 24

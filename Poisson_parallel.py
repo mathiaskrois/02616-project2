@@ -28,7 +28,7 @@ def parse_args():
 
 
 def check_dims(comm, dims, N):
-    """Stop with a clear message (on every rank) if the requested split cannot work."""
+    """check that the split works with N and the number of ranks"""
     error = None
     if len(dims) != 3 or any(p < 1 for p in dims):
         error = f"--dims must be three positive integers, got {dims}"
@@ -40,12 +40,12 @@ def check_dims(comm, dims, N):
     if error is not None:
         if comm.rank == 0:
             print(f"ERROR: {error}", file=sys.stderr, flush=True)
-        sys.exit(1)        # every rank reaches the same decision, so all exit together
+        sys.exit(1)        # all ranks get the same error so they all exit
 
 
 def print_placement(cart, starts, n_locals):
-    """Rank 0 prints where every rank runs: host, cart coords, owned block, CPU cores.
-    Lets us prove the placement (compact / spread / block / round-robin) afterwards."""
+    """rank 0 prints host, coords, block and cores for every rank
+    (so we can check the placement afterwards)"""
     try:
         cores = sorted(os.sched_getaffinity(0))   # Linux only
         cores = ",".join(map(str, cores)) if len(cores) <= 4 else f"{cores[0]}..{cores[-1]} ({len(cores)})"
@@ -63,7 +63,7 @@ def print_placement(cart, starts, n_locals):
 
 #  Allocate memory -------------------------------------------------------
 def allocate_fields(N, n_locals):
-    """Local arrays of shape (nx+2, ny+2, nz+2): this rank's points + 1 halo/boundary layer on each side."""
+    """local arrays, own points + 1 halo layer on each side"""
     shape = (n_locals[0] + 2, n_locals[1] + 2, n_locals[2] + 2)
     U = np.zeros(shape)
     Unew = np.zeros(shape)
@@ -73,9 +73,8 @@ def allocate_fields(N, n_locals):
 
 # Initialize fields --------------------------------------------------------
 def grid(N, starts, n_locals):
-    """Global coordinates of this rank's local points, incl. one padding layer on each side.
-
-    sparse=True returns 1D-shaped arrays that broadcast, so no full 3D coordinate arrays are built.
+    """global coords of the local points (incl padding)
+    sparse=True so we dont make the full 3d arrays
     """
     x_all = np.linspace(-1, 1, N + 2) # global coordinates
     x = x_all[starts[0] : starts[0] + n_locals[0] + 2]
@@ -86,15 +85,15 @@ def grid(N, starts, n_locals):
 
 
 def fill_F(F, N, starts, n_locals):
-    """Source term f = 3 pi^2 sin(pi x) sin(pi y) sin(pi z)."""
+    """f = 3 pi^2 sin(pi x) sin(pi y) sin(pi z)"""
     X, Y, Z = grid(N, starts, n_locals)
     F[:] = 3 * np.pi**2 * np.sin(np.pi * X) * np.sin(np.pi * Y) * np.sin(np.pi * Z)
 
 
 def initialize_fields(U, Unew, F, N, starts, n_locals):
-    """Initial guess u = 0, Dirichlet boundary u = 0, fill f. Returns grid spacing h."""
+    """u = 0 everywhere (also boundary), fill f, returns h"""
     U[:] = 0.0      # initial guess and boundary values
-    Unew[:] = 0.0   # boundary layer of Unew must hold the same boundary values
+    Unew[:] = 0.0   # Unew needs the boundary too
     fill_F(F, N, starts, n_locals)
     return 2.0 / (N + 1)
 
@@ -110,9 +109,8 @@ def face(U, d, i):
 
 
 def make_halo_buffers(n_locals):
-    """Contiguous send/receive buffers for the y and z faces, allocated once
-    and reused every sweep. Shape of a face along d = the other two local sizes
-    incl. padding. x-faces (d = 0) need no buffers, see exchange_halos."""
+    """send/recv buffers for the y and z faces, made once and reused every sweep.
+    x faces dont need buffers (see exchange_halos)"""
     shape = [n + 2 for n in n_locals]
     bufs = [None]
     for d in (1, 2):
@@ -123,20 +121,16 @@ def make_halo_buffers(n_locals):
 
 
 def exchange_halos(cart, U, n_locals, lefts, rights, bufs):
-    """Fill the padding (halo) faces of U with the neighbours' edge faces,
-    in all 3 directions.
+    """halo exchange in x, y and z.
 
-    x-faces (d = 0) are contiguous in memory (C order), so they are sent
-    straight from U and received straight into U's padding: no copies at all.
-    y- and z-faces are strided, so they are gathered into the preallocated
-    contiguous buffers before sending, and scattered back into U afterwards."""
+    x faces are contiguous (C order) so we send/recv directly in U, no copy.
+    y and z faces are strided so they are copied to the buffers first and back after"""
     for d in range(3):
         n = n_locals[d]
         left, right = lefts[d], rights[d]
 
         if d == 0:
-            # Views into U, no copy. Receiving from PROC_NULL leaves the buffer
-            # untouched, so the physical boundary keeps u = 0.
+            # views of U. recv from PROC_NULL does nothing so the boundary stays 0
             send_right, send_left = U[n], U[1]
             recv_left, recv_right = U[0], U[n + 1]
         else:
@@ -155,9 +149,8 @@ def exchange_halos(cart, U, n_locals, lefts, rights, bufs):
         MPI.Request.Waitall(reqs)
 
         if d != 0:
-            # Copy received faces into my padding, but only if there really is a
-            # neighbour. At the edge of the cube (PROC_NULL) nothing was received,
-            # recv_* holds old data, and the padding must keep the boundary u = 0.
+            # only copy if there is a neighbour. at the edge (PROC_NULL) nothing
+            # is received and recv_* has old data, boundary has to stay 0
             if left != MPI.PROC_NULL:
                 face(U, d, 0)[...] = recv_left
             if right != MPI.PROC_NULL:
@@ -166,7 +159,7 @@ def exchange_halos(cart, U, n_locals, lefts, rights, bufs):
 
 # Jacobi iterator -----------------------------------------------------------
 def jacobi_step(U, Unew, F, h):
-    """One Jacobi sweep of the 7-point stencil, writes into Unew."""
+    """one jacobi sweep (7 point stencil) into Unew"""
     Unew[1:-1, 1:-1, 1:-1] = (1 / 6) * (
           U[ :-2, 1:-1, 1:-1] + U[2:  , 1:-1, 1:-1]   # x-1, x+1
         + U[1:-1,  :-2, 1:-1] + U[1:-1, 2:  , 1:-1]   # y-1, y+1
@@ -189,14 +182,14 @@ def local_range(N, P, coord):
 
 
 def jacobi(U, Unew, F, h, max_iter, tol, lefts, rights, n_locals, cart):
-    """Iterate until max|U_new - U_old| < tol or max_iter sweeps.
+    """jacobi until max|Unew - U| < tol or max_iter
 
-    tol <= 0 disables the convergence check (fixed number of sweeps, for timing).
-    Returns (U, sweeps, elapsed_seconds, exchange_seconds, compute_seconds).
+    tol <= 0 -> no convergence check (fixed sweeps, for timing)
+    returns U, sweeps, elapsed, t_exchange, t_compute
     """
-    bufs = make_halo_buffers(n_locals)   # once, outside the timed loop
+    bufs = make_halo_buffers(n_locals)   # outside timed loop
 
-    cart.Barrier()                 # all ranks start the clock together
+    cart.Barrier()                 # sync before timing
     start = MPI.Wtime()
     t_exchange = 0.0
     t_compute = 0.0
@@ -212,8 +205,7 @@ def jacobi(U, Unew, F, h, max_iter, tol, lefts, rights, n_locals, cart):
         t_compute  += t2 - t1
 
         if tol > 0:
-            # only the points this rank owns: the halo layers hold copies from
-            # different sweeps and must not count towards convergence
+            # only own points, the halo is from another sweep
             diff = np.max(np.abs(Unew[1:-1, 1:-1, 1:-1] - U[1:-1, 1:-1, 1:-1]))
             diff = cart.allreduce(diff, op=MPI.MAX) # every rank passes it own diff and every rank gets back the same number, the biggest diff.
 
@@ -241,18 +233,18 @@ CSV_COLUMNS = ("label,jobid,P,dx,dy,dz,nodes,N,sweeps,warmup,tol,"
 
 
 def report(U, N, sweeps, elapsed, starts, n_locals, cart, t_exchange, t_compute, args):
-    """Human-readable summary plus one 'CSV,' line (grep '^CSV,' *.out to collect runs).
-    Times are the slowest rank's; exchange_s and compute_s are each maxed
-    separately, so they may come from different ranks and need not add up to elapsed_s."""
+    """prints results + one CSV line (grep '^CSV,' *.out).
+    times are from the slowest rank. exchange and compute are maxed separately
+    so they dont have to add up to elapsed"""
     elapsed = cart.allreduce(elapsed, op=MPI.MAX)
     t_exchange = cart.allreduce(t_exchange, op=MPI.MAX)
     t_compute = cart.allreduce(t_compute, op=MPI.MAX)
-    # busiest rank's block size, for weak scaling when the split is not exact
+    # biggest block, for weak scaling when N doesnt split evenly
     max_points = cart.allreduce(n_locals[0] * n_locals[1] * n_locals[2], op=MPI.MAX)
     hosts = cart.gather(MPI.Get_processor_name(), root=0)
 
     mlups = N**3 * sweeps / elapsed / 1e6
-    # compare only the points this rank owns (not the halo/boundary layer)
+    # only own points (not halo)
     error = np.max(np.abs(U[1:-1, 1:-1, 1:-1]
                           - exact_solution(N, starts, n_locals)[1:-1, 1:-1, 1:-1]))
     error = cart.allreduce(error, op=MPI.MAX)
@@ -311,7 +303,7 @@ if __name__ == "__main__":
     h = initialize_fields(U, Unew, F, args.N, starts, n_locals)
 
     if args.warmup > 0:
-        # untimed warm-up sweeps, then reset the fields so the timed run starts from scratch
+        # warmup (not timed), then reset fields
         jacobi(U, Unew, F, h, args.warmup, 0, lefts, rights, n_locals, cart)
         h = initialize_fields(U, Unew, F, args.N, starts, n_locals)
 

@@ -1,55 +1,47 @@
 #!/bin/bash
-# Shared settings and helpers for every HPC job (sourced, not run).
-#
+# settings + helper functions for all the jobs. source it, dont run it
 #   source hpc/config.sh
-#
-# Environment switches:
-#   DRY_RUN=1  only print what would run (used by hpc/list_runs.py, works on a laptop)
-#   LOCAL=1    run for real on a laptop: no modules, plain "mpirun -n P"
+# DRY_RUN=1  only print the runs (list_runs.py uses this, works on laptop)
+# LOCAL=1    run on laptop, no modules, just mpirun -n P
 
-# --- Paths -----------------------------------------------------------------
+# paths
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RESULTS_DIR="$PROJECT_DIR/results"
 
-# --- Cluster environment (check with hpc/preflight.sh) ---------------------
-# DTU's own builds: Python 3.11.4, numpy 1.24.3, mpi4py 3.1.4 on OpenMPI 4.1.5
-# (built with LSF support); they also load gcc 12.3.0. No venv needed.
+# cluster modules (check with preflight.sh)
+# python 3.11.4, numpy 1.24.3, mpi4py 3.1.4, openmpi 4.1.5 (also loads gcc 12.3.0), no venv
 MODULES="numpy/1.24.3-python-3.11.4-openblas-0.3.23 mpi4py/3.1.4-python-3.11.4-openmpi-4.1.5"
-MODEL="XeonGold6226R"                            # 28 nodes, 32 cores; also in every #BSUB select[]
+MODEL="XeonGold6226R"                            # 28 nodes w 32 cores. also in the #BSUB select[] lines!
 CORES_PER_NODE=32
 
-# --- Measurement rules (report, "How we measure") --------------------------
-TARGET_S=200        # sweeps chosen so a one-rank run takes ~3-4 min (200 s timed)
+# measurement settings (see "How we measure" in report)
+TARGET_S=200        # 1 rank run should take ~200 s
 MIN_SWEEPS=10
-MAX_SWEEPS=50000    # cap for tiny grids (Exp 1b, N <= 64), see hpc_test_plan.tex
-WARMUP=3            # untimed warm-up sweeps before every timed run
-REPEATS=3           # every setting 3 times, interleaved, median reported
+MAX_SWEEPS=50000    # cap for small N in exp 1b
+WARMUP=3            # warmup sweeps, not timed
+REPEATS=3           # 3 repeats, take median
 
-# Single-rank speed at N=960 in Mlup/s, measured by jobs/00_setup.sh, which
-# writes it to hpc/calibration.env. Leave empty here.
+# 1 rank Mlup/s at N=960, set by jobs/00_setup.sh in calibration.env. leave empty
 R1_MLUPS=""
 if [ -f "$PROJECT_DIR/hpc/calibration.env" ]; then
     source "$PROJECT_DIR/hpc/calibration.env"
 fi
 
-# --- Placements -> OpenMPI 4.1 --map-by -------------------------------------
+# placements (--map-by)
 MAP_COMPACT="core"     # fill socket 0, then socket 1
 MAP_SPREAD="socket"    # alternate between the two sockets
 MAP_BLOCK="core"       # fill node 1, then node 2, ...
-MAP_RR="node"          # round-robin: rank r on node r mod (#nodes)
-# Exp 1c: same 32 ranks on 2 or 3 full nodes. Queue hpc does not accept -x, so
-# the job holds whole nodes (32 slots each) and an explicit rank file places
-# 16 + 16 or 11 + 11 + 10 ranks, alternating sockets inside each node.
+MAP_RR="node"          # round robin, rank r on node r mod nodes
+# exp 1c: 32 ranks on 2 or 3 nodes. cant use -x in queue hpc so we take the full nodes
+# and use a rankfile with 16+16 or 11+11+10 ranks (alternating sockets)
 MAP_1C_2NODES="rankfile_16+16"
 MAP_1C_3NODES="rankfile_11+11+10"
 
-PYTHON="python3"       # replaced by the module python in job_init
+PYTHON="python3"       # set to module python in job_init
 
-# ---------------------------------------------------------------------------
-# sweeps_for N [TARGET_S]: fixed sweep count for grid size N, the same for
-# every P, so that one rank would need about TARGET_S seconds:
-#     sweeps = TARGET_S * R1_MLUPS * 1e6 / N^3, clamped to [MIN_SWEEPS, MAX_SWEEPS]
-# Before calibration it returns the placeholder "S(N)" (fine for DRY_RUN only).
+# sweeps_for N [TARGET_S]
+# sweeps = TARGET_S * R1_MLUPS * 1e6 / N^3 (between MIN_SWEEPS and MAX_SWEEPS), same for all P
+# gives "S(N)" before calibration (only ok for DRY_RUN)
 sweeps_for() {
     local n=$1 target=${2:-$TARGET_S}
     if [ -z "$R1_MLUPS" ]; then
@@ -60,13 +52,12 @@ sweeps_for() {
         'BEGIN { s = int(t * r * 1e6 / (n * n * n) + 0.5); if (s < lo) s = lo; if (s > hi) s = hi; print s }'
 }
 
-# cpu_info: lscpu on Linux, sysctl on a Mac
+# lscpu on linux, sysctl on mac
 cpu_info() {
     lscpu 2>/dev/null || sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "no cpu info"
 }
 
-# mpi_flags MAP: placement flags for mpirun (none in LOCAL mode).
-# MAP is an OpenMPI --map-by value, or rankfile_A+B+... (see make_rankfile).
+# mpi_flags MAP -> mpirun flags. MAP is a --map-by value or rankfile_A+B+...
 mpi_flags() {
     if [ -n "$LOCAL" ]; then
         return
@@ -78,9 +69,8 @@ mpi_flags() {
     esac
 }
 
-# make_rankfile A+B+...: writes an OpenMPI rank file with A ranks on the job's
-# first host, B on the second, ...; inside a node the ranks alternate between
-# socket 0 and 1 (spread). Prints the file name.
+# make_rankfile A+B+...  A ranks on first host, B on second etc, alternating socket 0/1
+# prints the filename
 make_rankfile() {
     local counts=$1 file="$OUT_DIR/rankfile_$1.txt"
     local hosts
@@ -99,10 +89,8 @@ load_cluster_env() {
     PYTHON="$(command -v python3)"
 }
 
-# ---------------------------------------------------------------------------
 # job_init NAME NODES PTILE
-#   Loads the environment, creates results/<NAME>_<jobid>/, saves env.txt and
-#   lscpu of every host. In DRY_RUN mode it only records the job layout.
+# loads modules, makes results/<NAME>_<jobid>/, saves env.txt + lscpu of each host
 job_init() {
     JOB_NAME=$1
     JOB_NODES=$2
@@ -132,7 +120,7 @@ job_init() {
         echo "--- pip freeze"; "$PYTHON" -m pip freeze 2>/dev/null
     } > "$OUT_DIR/env.txt" 2>&1
     if [ -z "$LOCAL" ]; then
-        # one process per node writes that node's lscpu
+        # lscpu from each node
         mpirun --map-by ppr:1:node bash -c "lscpu > '$OUT_DIR'/lscpu_\$(hostname).txt"
     else
         cpu_info > "$OUT_DIR/lscpu_$(hostname).txt"
@@ -140,12 +128,10 @@ job_init() {
     echo "Results go to $OUT_DIR"
 }
 
-# ---------------------------------------------------------------------------
 # run_case EXP VARIANT P MAP DIMS N SWEEPS REP
-#   One timed run of Poisson_parallel.py. DIMS is "auto" (MPI.Compute_dims) or
-#   e.g. "8x4x1". Output: results/<job>/<EXP>_<VARIANT>_P<P>_<DIMS>_N<N>_r<REP>.out,
-#   starting with the command and lscpu of the first host. A failed run is
-#   logged in failures.txt and the job continues.
+# one run of Poisson_parallel.py. DIMS = auto or fx 8x4x1
+# output in results/<job>/<EXP>_<VARIANT>_P<P>_<DIMS>_N<N>_r<REP>.out
+# if it fails its written in failures.txt and the job keeps going
 run_case() {
     local exp=$1 variant=$2 p=$3 map=$4 dims=$5 n=$6 sweeps=$7 rep=$8
     local label="$exp:$variant:r$rep"
@@ -154,7 +140,7 @@ run_case() {
         return
     fi
     local out="$OUT_DIR/${exp}_${variant}_P${p}_${dims}_N${n}_r${rep}.out"
-    # array, so paths with spaces stay one argument
+    # array bc of spaces in paths
     local cmd=(mpirun -n "$p" $(mpi_flags "$map")
                "$PYTHON" "$PROJECT_DIR/Poisson_parallel.py"
                --N "$n" --max_iter "$sweeps" --tol 0 --warmup "$WARMUP" --label "$label")
@@ -174,7 +160,7 @@ run_case() {
     fi
 }
 
-# run_check P MAP: correctness check (every split of P vs the sequential code)
+# run_check P MAP: runs check_parallel.py
 run_check() {
     local p=$1 map=$2
     if [ -n "$DRY_RUN" ]; then

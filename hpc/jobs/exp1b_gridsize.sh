@@ -9,9 +9,9 @@
 #BSUB -W 4:00
 #BSUB -o results/lsf_exp1b_gridsize_%J.out
 #BSUB -e results/lsf_exp1b_gridsize_%J.err
-# Exp 1b - grid size (16 settings).
-#   P = 1 and 32 (cubes), N = 16, 32, 64, 128, 256, 512, 768, 1024, spread, 1 node.
-#   Sweeps: sweeps_for N (one-rank run ~200 s), capped at MAX_SWEEPS for N <= 64.
+# exp 1b - grid size (16 settings)
+# P = 1 and 32, N = 16..1024, spread, 1 node
+# small N is capped at MAX_SWEEPS
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 job_init exp1b_gridsize 1 32
 

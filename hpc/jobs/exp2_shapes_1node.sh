@@ -9,8 +9,8 @@
 #BSUB -W 2:00
 #BSUB -o results/lsf_exp2_shapes_1node_%J.out
 #BSUB -e results/lsf_exp2_shapes_1node_%J.err
-# Exp 2 - block shape, P = 32 on 1 node, block placement (12 settings).
-#   slabs 32x1x1, pencils 8x4x1, cubes 4x4x2; N = 96, 192, 384, 768.
+# exp 2 - slabs/pencils/cubes, P = 32 on 1 node (12 settings)
+# 32x1x1, 8x4x1, 4x4x2, N = 96..768
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 job_init exp2_shapes_1node 1 32
 

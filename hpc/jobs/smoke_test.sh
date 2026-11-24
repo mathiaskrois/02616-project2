@@ -8,17 +8,15 @@
 #BSUB -W 0:20
 #BSUB -o results_smoke/lsf_smoke_test_%J.out
 #BSUB -e results_smoke/lsf_smoke_test_%J.err
-# Small functional test of the whole pipeline (not a measurement): 2 hosts x 4 slots,
-# any CPU model, so it starts quickly. Results go to results_smoke/, not results/.
-#   - modules, mpirun under LSF, env.txt and lscpu of both hosts
-#   - correctness: every split of P = 8 against the sequential code
-#   - every placement used in the experiments: --map-by core / socket / node and a
-#     rank file over 2 hosts (4 + 4), explicit and automatic splits
-#   - memory limit: one rank using ~5.4 GB with 2 GB per slot (4 slots on its host).
-#     It survives only if -M is applied per host (4 x 2 GB = 8 GB), as the real
-#     one-rank runs (37-45 GB at 10 GB per slot) assume.
-#   - STREAM build and a short run, then collect_results.py
-# Submit from the project folder:  mkdir -p results_smoke && bsub < hpc/jobs/smoke_test.sh
+# small test to see everything works (not for results). 2 hosts x 4 slots, any cpu
+# output in results_smoke/
+# - modules, mpirun, env.txt, lscpu
+# - check_parallel P = 8
+# - all the placements (core/socket/node + rankfile 4+4)
+# - memory: 1 rank with ~5.4 GB and 2 GB per slot, only works if -M is per host
+#   (the real 1 rank runs need 37-45 GB so we need that)
+# - STREAM + collect_results.py
+# mkdir -p results_smoke && bsub < hpc/jobs/smoke_test.sh
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 RESULTS_DIR="$PROJECT_DIR/results_smoke"
 job_init smoke_test 2 4

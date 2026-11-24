@@ -1,15 +1,13 @@
-"""Collect all runs into CSV tables (standard library only, runs on the cluster).
+"""collects all the runs into csv files (only std lib so it runs on the cluster)
 
     python hpc/collect_results.py [results_dir]
 
-Reads every results/<job>_<id>/*.out written by run_case (the 'CSV,' line of
-Poisson_parallel.py) and every STREAM output, and writes
-    results/all_runs.csv   one row per run (all repeats)
-    results/summary.csv    one row per setting: median / min / max of the repeats
-    results/stream.csv     STREAM triad bandwidth per binding and thread count
-Settings that the report lists under two experiments but that are the same
-run (Exp 1c on 1 node, Exp 3 strong P <= 32) are copied into summary.csv under
-both names, with the column reused_from saying where they come from.
+reads the CSV lines in results/<job>_<id>/*.out + the STREAM outputs and writes
+    results/all_runs.csv   every run
+    results/summary.csv    median/min/max over the repeats
+    results/stream.csv     STREAM triad
+some settings are the same run in two experiments (exp 1c 1 node, exp 3 strong P <= 32),
+they are copied in summary.csv with reused_from set
 """
 import csv
 import glob
@@ -20,7 +18,7 @@ import sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BYTES_PER_UPDATE = (190, 260)          # NumPy stencil traffic per update (report)
+BYTES_PER_UPDATE = (190, 260)          # bytes per update for the numpy stencil, see report
 KEY = ("exp", "variant", "P", "dx", "dy", "dz", "nodes", "N", "sweeps")
 
 
@@ -78,7 +76,7 @@ def summarize(rows):
 
 
 def add_reused(summary):
-    """Same run, two rows of the report table: copy it under the second name."""
+    """same run used twice in the report table -> copy the row"""
     extra = []
     for s in summary:
         P = int(s["P"])

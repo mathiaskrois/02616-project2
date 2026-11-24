@@ -9,18 +9,16 @@
 #BSUB -W 4:00
 #BSUB -o results/lsf_exp1a_ranks_%J.out
 #BSUB -e results/lsf_exp1a_ranks_%J.err
-# Exp 1a - ranks on one node (report Table "All experiments", 16 settings).
-#   P = 1, 2, 4, 8, 12, 16, 24, 32; N = 960; cubes (MPI.Compute_dims)
-#   placements: compact (--map-by core) and spread (--map-by socket)
-#   STREAM reference on the same node first: threads 1..32, close and spread.
-# Reused by: Exp 1c (1 node) = spread P=32; Exp 3 strong P<=16 = spread,
-#            Exp 3 strong P=32 (block) = compact P=32.
+# exp 1a - number of ranks on 1 node (16 settings)
+# P = 1..32, N = 960, compact and spread
+# STREAM first on same node (1-32 threads)
+# also used for exp 1c (1 node) and exp 3 strong P <= 32
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
 job_init exp1a_ranks 1 32
 
 RANKS="1 2 4 8 12 16 24 32"
 
-# STREAM triad bandwidth on this node
+# STREAM
 if [ -n "$DRY_RUN" ]; then
     for bind in close spread; do for t in $RANKS; do echo "DRYSTREAM|$JOB_NAME|$bind|$t"; done; done
 elif bash hpc/stream/build_stream.sh "$OUT_DIR/stream"; then
