@@ -163,7 +163,13 @@ run_case() {
     fi
     local out="$OUT_DIR/${exp}_${variant}_P${p}_${dims}_N${n}_r${rep}.out"
     # array bc of spaces in paths
-    local cmd=(mpirun -n "$p" $(mpi_flags "$map")
+    local pre=()
+    # Under LSF, OpenMPI 4.1 replaces --rankfile with LSF's own affinity file
+    # (LSB_AFFINITY_HOSTFILE), so hide that file from mpirun for rank-file runs
+    if [[ "$map" == rankfile_* ]] && [ -z "$LOCAL" ]; then
+        pre=(env -u LSB_AFFINITY_HOSTFILE)
+    fi
+    local cmd=("${pre[@]}" mpirun -n "$p" $(mpi_flags "$map")
                "$PYTHON" "$PROJECT_DIR/Poisson_parallel.py"
                --N "$n" --max_iter "$sweeps" --tol 0 --warmup "$WARMUP" --label "$label")
     if [ "$dims" != "auto" ]; then
