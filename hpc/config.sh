@@ -109,7 +109,17 @@ job_init() {
         load_cluster_env
     fi
     OUT_DIR="$RESULTS_DIR/${JOB_NAME}_${LSB_JOBID:-local$$}"
-    mkdir -p "$OUT_DIR"
+    # Stop at once if results cannot be written (e.g. home quota full): otherwise
+    # every run fails silently and LSF still reports "Done successfully".
+    if ! mkdir -p "$OUT_DIR" ||
+       ! dd if=/dev/zero of="$OUT_DIR/.space_test" bs=1M count=50 status=none 2>/dev/null; then
+        rm -f "$OUT_DIR/.space_test"
+        echo "ERROR: cannot write 50 MB to $OUT_DIR (home quota full? run getquota_zhome.sh)" >&2
+        exit 2
+    fi
+    rm -f "$OUT_DIR/.space_test"
+    JOB_FAILS=0
+    trap job_exit EXIT
     {
         echo "job: $JOB_NAME  id: ${LSB_JOBID:-local}  date: $(date)"
         echo "hosts: $(echo ${LSB_HOSTS:-$(hostname)} | tr ' ' '\n' | sort | uniq -c | tr '\n' ' ')"
@@ -126,6 +136,18 @@ job_init() {
         cpu_info > "$OUT_DIR/lscpu_$(hostname).txt"
     fi
     echo "Results go to $OUT_DIR"
+}
+
+# job_exit: EXIT trap set by job_init. The job ends with a non-zero code if any
+# run or check failed, so bjobs/bhist show "Exit" instead of "Done", and jobs
+# waiting on -w "done(...)" do not start.
+job_exit() {
+    local rc=$?
+    if [ "${JOB_FAILS:-0}" -gt 0 ] || [ -s "$OUT_DIR/failures.txt" ]; then
+        echo "=== $JOB_FAILS failed step(s), see $OUT_DIR/failures.txt" >&2
+        [ "$rc" -eq 0 ] && rc=1
+    fi
+    exit "$rc"
 }
 
 # run_case EXP VARIANT P MAP DIMS N SWEEPS REP
@@ -156,6 +178,7 @@ run_case() {
     "${cmd[@]}" >> "$out" 2>&1
     local rc=$?
     if [ $rc -ne 0 ] || ! grep -q '^CSV,' "$out"; then
+        JOB_FAILS=$((JOB_FAILS + 1))
         echo "FAILED rc=$rc $out" | tee -a "$OUT_DIR/failures.txt"
     fi
 }
@@ -171,6 +194,7 @@ run_check() {
     mpirun -n "$p" $(mpi_flags "$map") "$PYTHON" "$PROJECT_DIR/check_parallel.py" > "$out" 2>&1
     echo "check_parallel P=$p: $(tail -1 "$out")"
     if [ "$(tail -1 "$out")" != "ALL OK" ]; then
+        JOB_FAILS=$((JOB_FAILS + 1))
         echo "FAILED check_parallel P=$p, see $out" | tee -a "$OUT_DIR/failures.txt"
         return 1
     fi

@@ -26,7 +26,10 @@ done
 
 r1=$(grep -h '^CSV,calib' "$OUT_DIR"/calib_*.out | cut -d, -f16 | sort -g | sed -n 2p)
 if [ -n "$r1" ]; then
-    echo "R1_MLUPS=$r1" > hpc/calibration.env
+    if ! echo "R1_MLUPS=$r1" > hpc/calibration.env || ! grep -q "^R1_MLUPS=$r1\$" hpc/calibration.env; then
+        echo "Could not write hpc/calibration.env (R1_MLUPS=$r1)" >&2
+        exit 1
+    fi
     echo "Calibration: R1_MLUPS=$r1 Mlup/s (written to hpc/calibration.env)"
     for n in 16 32 64 128 240 256 512 768 960 1024; do
         echo "  sweeps_for $n = $(R1_MLUPS=$r1 sweeps_for $n)"
