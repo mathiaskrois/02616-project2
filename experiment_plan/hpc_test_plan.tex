@@ -37,6 +37,9 @@ and the script fails if a report setting has no run or a run belongs to no setti
 repeated 3 times (\textbf{204 timed runs}). Seven settings are the identical command as an
 Experiment~1a run (same $P$, split, $N$, placement and sweeps), so that run is used for both:
 Exp.~1c on 1 node, and Exp.~3 strong scaling for $P \le 32$.
+In addition, \textbf{20 extra runs} (ids X01--X20, also 3 times each) are not part of the report table:
+a one-node baseline inside each multi-node job, Exp.~2 at $P=64$ on 2 nodes, and a re-check of
+Exp.~2 at $N=96$ (see \emph{Differences from the report table}).
 
 % -------------------------------------------------------------------------
 \section*{How the measurement rules are implemented}
@@ -120,6 +123,7 @@ hpc/
   submit_all.sh         submits the experiment jobs (optionally after the setup job)
   list_runs.py          dry run of all jobs -> runs.csv + the tables in this document
   collect_results.py    results -> all_runs.csv, summary.csv (medians), stream.csv
+  plot_results.py       summary.csv -> results/plots/*.png
   stream/build_stream.sh  compiles STREAM on the compute node
   jobs/
     00_setup.sh           1 node   correctness P=32, calibration
@@ -127,7 +131,8 @@ hpc/
     exp1b_gridsize.sh     1 node   Exp 1b
     exp2_shapes_1node.sh  1 node   Exp 2, P = 32
     exp3_weak_1node.sh    1 node   Exp 3 weak, P = 1, 8, 27
-    three_nodes.sh        3 nodes  correctness P=96, Exp 1c, Exp 2 P=96, Exp 3 P=64/96
+    two_nodes.sh          2 nodes  check P=64, Exp 1c, Exp 3 P=64, extras
+    three_nodes.sh        3 nodes  check P=96, Exp 1c, Exp 2 P=96, Exp 3 P=96
 results/<job>_<jobid>/  one .out per run, env.txt, lscpu_<host>.txt, failures.txt
 \end{verbatim}
 \endgroup
@@ -142,9 +147,10 @@ results/<job>_<jobid>/  one .out per run, env.txt, lscpu_<host>.txt, failures.tx
         (written to \texttt{hpc/calibration.env}). Rerun \texttt{python hpc/list\_runs.py} so the
         tables below show the real sweep counts.
   \item \texttt{bash hpc/submit\_all.sh} (or \texttt{-{}-after <setup job id>} to queue them right away):
-        the five experiment jobs. The one-node jobs can run at
-        the same time on different nodes.
-  \item \texttt{python hpc/collect\_results.py}: \texttt{results/summary.csv} for the plots.
+        the six experiment jobs,
+        which can run at the same time on different nodes.
+  \item Collect the results with \texttt{python hpc/collect\_results.py} (writes
+        \texttt{results/summary.csv}) and plot them with \texttt{python hpc/plot\_results.py}.
 \end{enumerate}
 
 \begin{note}{Differences from the report table (all deliberate)}
@@ -153,13 +159,15 @@ results/<job>_<jobid>/  one .out per run, env.txt, lscpu_<host>.txt, failures.tx
         millions of sweeps; with 32 ranks each sweep is dominated by message latency, so such a run
         would take hours. Sweeps are capped at 50\,000. Mlup/s stays comparable; only the one-rank run at
         these $N$ is shorter than 3 minutes.
-  \item \textbf{Strong scaling, $P=64$} runs inside the 3-node job with \texttt{-{}-map-by core}:
-        it fills nodes 1 and 2 and leaves node 3 idle. The \texttt{nodes} column of the output
-        confirms 2 nodes.
-  \item \textbf{Exp.~1c on 2 and 3 nodes} runs inside the 3-node job. Without \texttt{-x}, a job
+  \item \textbf{Multi-node runs in two jobs.} A job that needs 3 whole nodes at once waits longest
+        in the queue, so the $P=64$ runs (Exp.~1c on 2 nodes, Exp.~3 strong and weak $P=64$) are in
+        their own 2-node job and the $P=96$ runs in the 3-node job. Both ask for a run limit of about
+        twice their expected run time (1.5\,h and 2\,h), which lets the scheduler start them in gaps
+        (backfill).
+  \item \textbf{Exp.~1c on 2 and 3 nodes.} Without \texttt{-x}, a job
         with 16 or 11 slots per node would share its nodes with other users' jobs, which would
-        disturb exactly the memory bandwidth this test measures. The 3-node job holds the nodes
-        completely, and a rank file places 16+16 or 11+11+10 ranks (alternating sockets, as
+        disturb exactly the memory bandwidth this test measures. The jobs hold whole nodes
+        (32 slots each), and a rank file places 16+16 or 11+11+10 ranks (alternating sockets, as
         \texttt{-{}-map-by socket}). The remaining cores stay idle.
   \item \textbf{Shared runs.} Exp.~1c on 1 node and Exp.~3 strong scaling for $P \le 32$ use the
         identical Exp.~1a runs (spread for $P < 32$, block = compact for $P = 32$, following the
@@ -169,6 +177,15 @@ results/<job>_<jobid>/  one .out per run, env.txt, lscpu_<host>.txt, failures.tx
         applies per node), the
         check of the CPU model string and of job slots per node (\texttt{preflight.sh}).
         If a node allows fewer than 32 job slots, the plan does not fit and has to be changed before submitting.
+  \item \textbf{Extra runs (X01--X20), added after the one-node results.}
+        \emph{Baselines:} each multi-node job also runs the 32 ranks on one of its own nodes, because
+        nodes of the same model differ by about 7\,\% (384 vs 768\,GB memory), so Exp.~1c and strong
+        scaling can be compared within one job.
+        \emph{Exp.~2 at $P=64$:} block and round-robin at $N=384$ on 2 nodes, so the network test of
+        H2 exists even if the 3-node job does not run in time.
+        \emph{Re-check at $N=96$:} on one node, slabs were 2.5 times faster than cubes at $N=96$ in
+        compute time, not in exchange time; slabs and cubes at $N=64, 96, 128$ with block and spread
+        placement test whether this repeats and depends on placement.
 \end{enumerate}
 \end{note}
 

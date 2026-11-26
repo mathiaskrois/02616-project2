@@ -16,7 +16,7 @@ if [ -z "$R1_MLUPS" ] && [ -z "$after" ]; then
     exit 1
 fi
 mkdir -p "$RESULTS_DIR"
-jobs=${*:-"exp1a_ranks exp1b_gridsize exp2_shapes_1node exp3_weak_1node three_nodes"}
+jobs=${*:-"exp1a_ranks exp1b_gridsize exp2_shapes_1node exp3_weak_1node two_nodes three_nodes"}
 
 if [ -n "$R1_MLUPS" ]; then
     echo "R1_MLUPS = $R1_MLUPS Mlup/s ->"

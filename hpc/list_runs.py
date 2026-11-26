@@ -6,6 +6,8 @@ runs the jobs in hpc/jobs with DRY_RUN=1 (nothing is actually run) and then
   - checks the 75 settings in table "All experiments" each have exactly one run, and no extra runs
   - checks every run is repeated REPEATS times
   - writes hpc/runs.csv + the latex tables experiment_plan/hpc_runs_table.tex and hpc_coverage_table.tex
+runs of the exps in EXTRA_EXPS are extra (baselines, P = 64 network test, N = 96 re-check),
+they are listed with id X.. but are not part of the coverage check
 exit 1 if a check fails. run it again after calibration to get the sweep numbers
 """
 import csv
@@ -20,7 +22,8 @@ from mpi4py import MPI
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JOBS = ["00_setup", "exp1a_ranks", "exp1b_gridsize", "exp2_shapes_1node", "exp3_weak_1node",
-        "three_nodes"]
+        "two_nodes", "three_nodes"]
+EXTRA_EXPS = {"base", "exp2x", "diag96"}     # extra runs, not in the report table
 MAP_NAME = {"core": "core", "socket": "socket", "node": "node"}
 
 
@@ -128,16 +131,22 @@ def main():
     distinct = OrderedDict()
     for r in runs:
         key = (r["P"], r["dims"], r["N"], r["map"], r["nodes"], r["sweeps"])
+        if r["exp"] in EXTRA_EXPS:      # never merge an extra run into a report run w same setting
+            key = (r["job"], r["exp"], r["variant"]) + key
         distinct.setdefault(key, dict(r, reps=set()))["reps"].add(r["rep"])
     ok = True
 
-    i = 0
+    i = x = 0
     for d in distinct.values():
         if d["exp"] == "calib":
             d["id"] = "CAL"
             continue
-        i += 1
-        d["id"] = f"R{i:02d}"
+        if d["exp"] in EXTRA_EXPS:
+            x += 1
+            d["id"] = f"X{x:02d}"
+        else:
+            i += 1
+            d["id"] = f"R{i:02d}"
         if d["reps"] != set(range(1, repeats + 1)):
             print(f"FAIL repeats {d['id']} {d['exp']} {d['variant']}: {sorted(d['reps'])}")
             ok = False
@@ -151,7 +160,8 @@ def main():
             ok = False
         covered.append((row, place, p, dims, n, nodes, d))
     used = {id(c[-1]) for c in covered if c[-1] is not None}
-    timed = [d for d in distinct.values() if d["exp"] != "calib"]
+    timed = [d for d in distinct.values() if d["exp"] != "calib" and d["exp"] not in EXTRA_EXPS]
+    extra = [d for d in distinct.values() if d["exp"] in EXTRA_EXPS]
     for d in timed:
         if id(d) not in used:
             print(f"FAIL run not in the report: {d['id']} {d['exp']} {d['variant']} P={d['P']} N={d['N']}")
@@ -160,6 +170,8 @@ def main():
     n_timed = sum(len(d["reps"]) for d in timed)
     print(f"report settings: {len(settings)}   distinct timed runs: {len(timed)}   "
           f"timed runs incl. repeats: {n_timed}")
+    print(f"extra runs (not in the report table): {len(extra)} distinct, "
+          f"{sum(len(d['reps']) for d in extra)} incl. repeats")
 
     with open(os.path.join(ROOT, "hpc", "runs.csv"), "w", newline="") as f:
         w = csv.writer(f)

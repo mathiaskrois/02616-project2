@@ -49,7 +49,7 @@ python hpc/list_runs.py    # checks against report table + makes the latex table
 ## 3. Experiments
 
 ```bash
-bash hpc/submit_all.sh                 # all 5 jobs (asks first)
+bash hpc/submit_all.sh                 # all 6 jobs (asks first)
 bash hpc/submit_all.sh three_nodes     # only some
 bash hpc/submit_all.sh --after 1234567 # wait for setup job 1234567
 bjobs
@@ -64,7 +64,8 @@ forever so bkill them.
 | `exp1b_gridsize` | 1 | exp 1b (P = 1, 32, N = 16-1024) |
 | `exp2_shapes_1node` | 1 | exp 2 P = 32 (slabs/pencils/cubes, N = 96-768) |
 | `exp3_weak_1node` | 1 | exp 3 weak P = 1, 8, 27 |
-| `three_nodes` | 3 | check P = 96, exp 1c (16+16 and 11+11+10 w rankfiles), exp 2 P = 96 (block + round robin), exp 3 strong + weak P = 64, 96 |
+| `two_nodes` | 2 | check P = 64, exp 1c (16+16 w rankfile), exp 3 strong + weak P = 64. extra: 1 node baseline, exp 2 P = 64 at N = 384 (block + round robin), re-check of exp 2 at N = 96 |
+| `three_nodes` | 3 | check P = 96, exp 1c (11+11+10 w rankfile), exp 2 P = 96 (block + round robin), exp 3 strong + weak P = 96. extra: 1 node baseline |
 
 Note: queue hpc doesn't allow `-x`, so the jobs take all 32 slots on each node to get the nodes alone.
 
