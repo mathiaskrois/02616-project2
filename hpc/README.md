@@ -81,6 +81,29 @@ python hpc/collect_results.py
 -> `results/all_runs.csv`, `results/summary.csv` (median/min/max of the 3 repeats, bandwidth,
 time per sweep etc.) and `results/stream.csv`.
 
+## Fallback: everything on 24 core nodes
+
+If `two_nodes` or `three_nodes` hasn't run by Sunday 29 Nov evening, run the whole plan again on
+XeonE5_2650v4 nodes (2 x 12 cores, often free) so all results come from one node type. Same N and
+sweeps, 24 / 48 / 72 ranks instead of 32 / 64 / 96. Details: fallback section of
+`experiment_plan/hpc_test_plan.tex`, settings in `hpc/fallback.sh`.
+
+```bash
+mkdir -p results_fb
+bash hpc/submit_all.sh fb_1node_a fb_1node_b fb_1node_c fb_2nodes fb_3nodes
+python hpc/collect_results.py results_fb
+python hpc/plot_results.py results_fb
+python hpc/list_runs.py --fallback          # coverage check of the fallback jobs
+```
+
+| Job | Nodes | Content |
+|---|---|---|
+| `fb_1node_a` | 1 | check P = 24, STREAM, exp 1a (P = 1..24) |
+| `fb_1node_b` | 1 | exp 1b (P = 1, 24) |
+| `fb_1node_c` | 1 | exp 2 P = 24, exp 3 weak P = 1, 8, 24 |
+| `fb_2nodes` | 2 | check P = 48, exp 1c (12+12), exp 3 strong + weak P = 48, 1 node baseline |
+| `fb_3nodes` | 3 | check P = 72, exp 1c (8+8+8), exp 2 P = 72 (block + round robin), exp 3 strong + weak P = 72, 1 node baseline |
+
 ## Testing locally
 
 ```bash

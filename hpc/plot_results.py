@@ -1,6 +1,6 @@
 """Plots of the measured results (Experiments 1-3).
 
-    python hpc/plot_results.py [results_dir]      (default: results/)
+    python hpc/plot_results.py [results_dir]      (default: results/; results_fb/ for the fallback)
 
 Reads results/summary.csv and results/stream.csv (written by hpc/collect_results.py) and
 writes results/plots/*.png. Plots for experiments that have not run yet are skipped, and
@@ -42,8 +42,12 @@ plt.rcParams.update({
     "savefig.dpi": 250,
 })
 W = 7.2                                   # inches, full text width of the report
-CORES_PER_SOCKET = 16
-L2_MB, L3_MB = 1.0, 22.0                  # per core / per socket (Xeon Gold 6226R)
+# node types, keyed by cores per node (= the largest P in Exp. 1a of the data set)
+HW = {32: dict(name="Xeon Gold 6226R", per_socket=16, l2=1.0, l3=22.0,      # L2 per core, L3 per socket, MB
+               ticks=[1, 4, 8, 12, 16, 24, 32]),
+      24: dict(name="Xeon E5-2650 v4", per_socket=12, l2=0.25, l3=30.0,
+               ticks=[1, 4, 6, 8, 12, 18, 24])}
+FULL = 32                                 # cores per node of the data set, set in main()
 BYTES_PER_POINT = 40                      # U, Unew, F + 2 temporaries, 8 B each (estimate)
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
@@ -101,15 +105,17 @@ def plot_exp1a(rows, stream):
     r1 = data["spread"][0]["mlups_median"]
     P = [r["P"] for r in data["spread"]]
     a.plot(P, [p * r1 for p in P], ls=(0, (4, 3)), color=MUTED, lw=1.2)
-    a.text(13.2, 900, "ideal", color=MUTED, fontsize=8, ha="right")
+    hw = HW[FULL]
+    ymax = max(r["mlups_max"] for rs in data.values() for r in rs) * 1.16
+    a.text(0.8 * ymax / r1 - 0.6, 0.8 * ymax, "ideal", color=MUTED, fontsize=8, ha="right")
     for v, rs in data.items():
         a.errorbar([r["P"] for r in rs], [r["mlups_median"] for r in rs], yerr=errbar(rs),
                    color=colors[v], marker="o", mec="white", mew=0.8, capsize=0, label=v)
-    a.axvline(CORES_PER_SOCKET + 0.5, color=AXIS, lw=0.8)
-    a.text(CORES_PER_SOCKET + 1, 940, "socket 2 →", color=INK2, fontsize=7.5)
-    a.set_ylim(0, 1000)
-    a.set_xlim(0, 33)
-    a.set_xticks([1, 4, 8, 12, 16, 24, 32])
+    a.axvline(hw["per_socket"] + 0.5, color=AXIS, lw=0.8)
+    a.text(hw["per_socket"] + 1, 0.94 * ymax, "socket 2 →", color=INK2, fontsize=7.5)
+    a.set_ylim(0, ymax)
+    a.set_xlim(0, FULL + 1)
+    a.set_xticks(hw["ticks"])
     a.set_xlabel("ranks P on one node (N = 960)")
     a.set_ylabel("Mlup/s")
     a.legend(loc="lower right")
@@ -126,10 +132,11 @@ def plot_exp1a(rows, stream):
             t = sorted(s)
             b.plot(t, [s[k] / s[1] for k in t], color=colors[v], ls=(0, (1, 1.5)), lw=1.6,
                    label=f"STREAM, {smap[v]}")
-    b.axvline(CORES_PER_SOCKET + 0.5, color=AXIS, lw=0.8)
-    b.set_xlim(0, 33)
-    b.set_ylim(0, 16)
-    b.set_xticks([1, 4, 8, 12, 16, 24, 32])
+    b.axvline(hw["per_socket"] + 0.5, color=AXIS, lw=0.8)
+    b.set_xlim(0, FULL + 1)
+    b.set_ylim(0, max(FULL / 2, max(r["mlups_median"] / rs[0]["mlups_median"]
+                                     for rs in data.values() for r in rs) * 1.12))
+    b.set_xticks(hw["ticks"])
     b.set_xlabel("ranks / threads on one node")
     b.set_ylabel("speedup vs 1")
     b.legend(loc="lower right", ncol=1)
@@ -139,7 +146,7 @@ def plot_exp1a(rows, stream):
 
 # ---------------------------------------------------------------------------
 def plot_exp1b(rows):
-    panels = [(p, pick(rows, "exp1b", "spread", P=p)) for p in (1, 32)]
+    panels = [(p, pick(rows, "exp1b", "spread", P=p)) for p in (1, FULL)]
     panels = [(p, rs) for p, rs in panels if rs]
     if not panels:
         return
@@ -150,8 +157,9 @@ def plot_exp1b(rows):
         ax.errorbar(N, [r["mlups_median"] for r in rs], yerr=errbar(rs), color=BLUE, marker="o",
                     mec="white", mew=0.8, capsize=0)
         # grid size whose working set equals the cache the P ranks can use (estimate)
-        sockets = 1 if p <= CORES_PER_SOCKET else 2
-        cache = (p * L2_MB + sockets * L3_MB) * 1e6
+        hw = HW[FULL]
+        sockets = 1 if p <= hw["per_socket"] else 2
+        cache = (p * hw["l2"] + sockets * hw["l3"]) * 1e6
         n_fit = (cache / BYTES_PER_POINT) ** (1 / 3)
         ax.axvline(n_fit, color=INK2, lw=1, ls=(0, (1, 2)))
         ax.set_xscale("log", base=2)
@@ -175,7 +183,7 @@ def shape_of(r):
 
 def plot_exp2(rows):
     groups = []
-    for p in (32, 96):
+    for p in (FULL, 3 * FULL):
         rs = [r for r in pick(rows, "exp2", P=p) if not r["variant"].endswith("_rr")]
         if rs:
             groups.append((p, rs))
@@ -213,8 +221,8 @@ def plot_exp2(rows):
 
 
 def plot_exp2_rr(rows):
-    # P = 64 (extra, two_nodes job) and P = 96 (report, three_nodes job), N = 384
-    panels = [(p, pick(rows, exp, P=p, N=384)) for exp, p in (("exp2x", 64), ("exp2", 96))]
+    # P = 64 (extra, two_nodes job, main runs only) and P = 3 nodes (report), N = 384
+    panels = [(p, pick(rows, exp, P=p, N=384)) for exp, p in (("exp2x", 64), ("exp2", 3 * FULL))]
     panels = [(p, rs) for p, rs in panels if any(r["variant"].endswith("_rr") for r in rs)]
     if not panels:
         return
@@ -255,7 +263,7 @@ def plot_diag96(rows):
                             capsize=0, label=f"{shape}, {place}")
     ax.set_xticks(sorted({r["N"] for r in rs}))
     ax.set_ylim(0, None)
-    ax.set_xlabel("grid size N (P = 32, 1 node)")
+    ax.set_xlabel(f"grid size N (P = {FULL}, 1 node)")
     ax.set_ylabel("Mlup/s")
     ax.legend(loc="lower right")
     ax.set_title("Re-check of Exp. 2 at N = 96", fontsize=9.5, loc="left")
@@ -264,7 +272,7 @@ def plot_diag96(rows):
 
 # ---------------------------------------------------------------------------
 def plot_exp1c(rows):
-    """32 ranks on 2 / 3 nodes vs the same 32 ranks on 1 node; the 1-node baseline comes from the
+    """1 node of ranks on 2 / 3 nodes vs the same ranks on 1 node; the 1-node baseline comes from the
     same job when it exists (nodes of one model differ by ~7 %), else from Exp. 1a"""
     multi = sorted([r for r in pick(rows, "exp1c") if r["nodes"] > 1], key=lambda r: r["nodes"])
     if not multi:
@@ -282,7 +290,7 @@ def plot_exp1c(rows):
         ax.text(n, v + 0.05, f"{v:.2f}×", ha="center", fontsize=8, color=INK2)
     ax.axhline(1, ls=(0, (4, 3)), color=MUTED, lw=1.2, label="if compute-bound")
     ax.set_xticks([b[0] for b in bars])
-    ax.set_xlabel("nodes (32 ranks, N = 960)")
+    ax.set_xlabel(f"nodes ({FULL} ranks, N = 960)")
     ax.set_ylabel("speed vs 1 node")
     ax.set_ylim(0, max(3.2, max(b[1] for b in bars) * 1.15))
     ax.grid(axis="x", visible=False)
@@ -310,14 +318,14 @@ def plot_exp3(rows):
     for r in [r for r in strong if r["P"] >= 8]:
         ax.annotate(f"{t1 / r['elapsed_median_s']:.1f}", (r["P"], t1 / r["elapsed_median_s"]),
                     textcoords="offset points", xytext=(4, -10), fontsize=7.5, color=INK2)
-    for b in (32, 64):
+    for b in (FULL, 2 * FULL):
         if b < top:
             ax.axvline(b + 0.5, color=AXIS, lw=0.8)
-    ax.set_xticks([p for p in (1, 8, 16, 32, 64, 96) if p <= top])
+    ax.set_xticks([p for p in (1, FULL // 2, FULL, 2 * FULL, 3 * FULL) if p <= top])
     ax.set_xlabel("ranks P (N = 960)")
     ax.set_ylabel("speedup")
     ax.set_ylim(0, top * 1.05)
-    ax.set_title("(a) strong scaling" + ("" if top > 32 else ", 1 node so far"), fontsize=9.5,
+    ax.set_title("(a) strong scaling" + ("" if top > FULL else ", 1 node so far"), fontsize=9.5,
                  loc="left")
     if weak:
         ax = axs[0][1]
@@ -331,7 +339,12 @@ def plot_exp3(rows):
 
 
 def main():
+    global FULL
     rows, stream = load()
+    FULL = max((r["P"] for r in rows if r["exp"] in ("exp1a", "exp1b")), default=32)
+    if FULL not in HW:
+        sys.exit(f"unknown node size {FULL} cores, add it to HW")
+    print(f"node type: {HW[FULL]['name']} ({FULL} cores per node)")
     plot_exp1a(rows, stream)
     plot_exp1b(rows)
     plot_exp1c(rows)

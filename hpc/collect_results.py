@@ -6,8 +6,9 @@ reads the CSV lines in results/<job>_<id>/*.out + the STREAM outputs and writes
     results/all_runs.csv   every run
     results/summary.csv    median/min/max over the repeats
     results/stream.csv     STREAM triad
-some settings are the same run in two experiments (exp 1c 1 node, exp 3 strong P <= 32),
-they are copied in summary.csv with reused_from set
+some settings are the same run in two experiments (exp 1c 1 node, exp 3 strong P <= 1 node),
+they are copied in summary.csv with reused_from set. works for the main runs (results/, 32 cores
+per node) and the fallback (results_fb/, 24 cores per node)
 """
 import csv
 import glob
@@ -20,6 +21,7 @@ from collections import defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BYTES_PER_UPDATE = (190, 260)          # bytes per update for the numpy stencil, see report
 KEY = ("exp", "variant", "P", "dx", "dy", "dz", "nodes", "N", "sweeps")
+STRONG_FROM_1A = {32: (1, 2, 4, 8, 16), 24: (1, 2, 4, 8, 12)}   # cores per node -> strong P < 1 node
 
 
 def read_runs(results):
@@ -78,13 +80,14 @@ def summarize(rows):
 def add_reused(summary):
     """same run used twice in the report table -> copy the row"""
     extra = []
+    full = max((int(s["P"]) for s in summary if s["exp"] == "exp1a"), default=32)   # cores per node
     for s in summary:
         P = int(s["P"])
-        if s["exp"] == "exp1a" and s["variant"] == "spread" and P in (1, 2, 4, 8, 16):
+        if s["exp"] == "exp1a" and s["variant"] == "spread" and P in STRONG_FROM_1A.get(full, ()):
             extra.append(dict(s, exp="exp3strong", variant="spread", reused_from="exp1a:spread"))
-        if s["exp"] == "exp1a" and s["variant"] == "compact" and P == 32:
+        if s["exp"] == "exp1a" and s["variant"] == "compact" and P == full:
             extra.append(dict(s, exp="exp3strong", variant="block", reused_from="exp1a:compact"))
-        if s["exp"] == "exp1a" and s["variant"] == "spread" and P == 32:
+        if s["exp"] == "exp1a" and s["variant"] == "spread" and P == full:
             extra.append(dict(s, exp="exp1c", variant="1node", reused_from="exp1a:spread"))
     return summary + extra
 
