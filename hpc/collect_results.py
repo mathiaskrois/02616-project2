@@ -22,6 +22,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BYTES_PER_UPDATE = (190, 260)          # bytes per update for the numpy stencil, see report
 KEY = ("exp", "variant", "P", "dx", "dy", "dz", "nodes", "N", "sweeps")
 STRONG_FROM_1A = {32: (1, 2, 4, 8, 16), 24: (1, 2, 4, 8, 12)}   # cores per node -> strong P < 1 node
+CORES = {"Gold 6226R": 32, "E5-2650 v4": 24}                     # CPU model -> cores per node
+
+
+def cores_per_node(rows):
+    """cores per node from the CPU model of the runs; stops if the folder mixes node types"""
+    models = {r["cpu_model"] for r in rows}
+    found = {n for m in models for key, n in CORES.items() if key in m}
+    if len(models) != 1 or len(found) != 1:
+        sys.exit(f"expected runs from one known node type, found CPU models {sorted(models)}")
+    return found.pop()
 
 
 def read_runs(results):
@@ -77,10 +87,9 @@ def summarize(rows):
     return out
 
 
-def add_reused(summary):
-    """same run used twice in the report table -> copy the row"""
+def add_reused(summary, full):
+    """same run used twice in the report table -> copy the row (full = cores per node)"""
     extra = []
-    full = max((int(s["P"]) for s in summary if s["exp"] == "exp1a"), default=32)   # cores per node
     for s in summary:
         P = int(s["P"])
         if s["exp"] == "exp1a" and s["variant"] == "spread" and P in STRONG_FROM_1A.get(full, ()):
@@ -117,10 +126,11 @@ def main():
     runs = read_runs(results)
     if not runs:
         sys.exit(f"no runs found in {results}")
+    full = cores_per_node(runs)                 # before writing anything (stops on mixed nodes)
     write(os.path.join(results, "all_runs.csv"), runs)
 
     order = lambda s: (s["exp"], s["variant"], int(s["nodes"]), int(s["P"]), int(s["N"]))
-    summary = sorted(add_reused(summarize(runs)), key=order)
+    summary = sorted(add_reused(summarize(runs), full), key=order)
     write(os.path.join(results, "summary.csv"), summary)
 
     stream = read_stream(results)

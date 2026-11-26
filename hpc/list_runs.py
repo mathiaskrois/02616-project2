@@ -34,6 +34,7 @@ CAMPAIGNS = {
         shapes={32: ("32x1x1", "8x4x1", "4x4x2"), 96: ("96x1x1", "12x8x1", "6x4x4")},
         strong=(1, 2, 4, 8, 16, 32, 64, 96),
         weak=((1, 240), (8, 480), (27, 720), (64, 960), (96, 1104)),
+        exp2_N=(96, 192, 384, 768), rr_N=384, rr_map="node",
         ids=("R", "X"), suffix=""),
     "fallback": dict(
         jobs=["fb_1node_a", "fb_1node_b", "fb_1node_c", "fb_2nodes", "fb_3nodes"],
@@ -42,6 +43,7 @@ CAMPAIGNS = {
         shapes={24: ("24x1x1", "6x4x1", "4x3x2"), 72: ("72x1x1", "9x8x1", "6x4x3")},
         strong=(1, 2, 4, 8, 12, 24, 48, 72),
         weak=((1, 240), (8, 480), (24, 692), (48, 872), (72, 998)),
+        exp2_N=(72, 144, 288, 576), rr_N=288, rr_map="grid",      # N = 72 x (1, 2, 4, 8), see fallback.sh
         ids=("F", "FX"), suffix="_fb"),
 }
 EXTRA_EXPS = {"base", "exp2x", "diag96"}     # extra runs, not in the report table
@@ -84,6 +86,7 @@ def bsub_header(job):
 def dry_run(jobs):
     env = dict(os.environ, DRY_RUN="1")
     env.pop("LOCAL", None)
+    env.pop("FB_SMOKE", None)          # the plan, never the rehearsal
     runs, extras = [], []
     for job in jobs:
         out = subprocess.run(["bash", os.path.join("hpc", "jobs", job + ".sh")], cwd=ROOT,
@@ -96,7 +99,7 @@ def dry_run(jobs):
                 if mp.startswith("rankfile_"):            # e.g. rankfile_11+11+10
                     used = len(mp.split("_")[1].split("+"))
                     assert sum(map(int, mp.split("_")[1].split("+"))) == p, line
-                elif mp == "node":
+                elif mp in ("node", "grid"):
                     used = min(p, nodes)
                 else:
                     used = math.ceil(p / ptile)
@@ -126,11 +129,11 @@ def report_settings(c):
     for nodes, mp in zip((1, 2, 3), ("socket",) + c["maps_1c"]):
         s.append(("1c", "spread", full, cd(full), 960, mp, nodes, sweeps_for(960)))
     for p, nodes in ((full, 1), (3 * full, 3)):
-        for n in (96, 192, 384, 768):
+        for n in c["exp2_N"]:
             for d in c["shapes"][p]:
                 s.append(("2", "block", p, d, n, "core", nodes, sweeps_for(n)))
     for d in c["shapes"][3 * full]:
-        s.append(("2", "round-robin", 3 * full, d, 384, "node", 3, sweeps_for(384)))
+        s.append(("2", "round-robin", 3 * full, d, c["rr_N"], c["rr_map"], 3, sweeps_for(c["rr_N"])))
     for p in c["strong"]:
         mp, pl = place(p)
         s.append(("3 strong", pl, p, cd(p), 960, mp, math.ceil(p / full), sweeps_for(960)))
@@ -141,7 +144,7 @@ def report_settings(c):
 
 
 def tex_map(m):
-    return m.replace("rankfile_", "rank file ")
+    return "grid rank file" if m == "grid" else m.replace("rankfile_", "rank file ")
 
 
 def tex_sweeps(s):
@@ -198,6 +201,9 @@ def main():
     print(f"extra runs (not in the report table): {len(extra)} distinct, "
           f"{sum(len(d['reps']) for d in extra)} incl. repeats")
 
+    if not ok:                         # verify_runs.py uses runs*.csv as the plan: keep the old one
+        print("CHECKS FAILED, files not written")
+        sys.exit(1)
     with open(os.path.join(ROOT, "hpc", f"runs{sfx}.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "job", "exp", "variant", "P", "dims", "N", "nodes", "map", "sweeps", "repeats"])

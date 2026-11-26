@@ -42,11 +42,12 @@ plt.rcParams.update({
     "savefig.dpi": 250,
 })
 W = 7.2                                   # inches, full text width of the report
-# node types, keyed by cores per node (= the largest P in Exp. 1a of the data set)
-HW = {32: dict(name="Xeon Gold 6226R", per_socket=16, l2=1.0, l3=22.0,      # L2 per core, L3 per socket, MB
-               ticks=[1, 4, 8, 12, 16, 24, 32]),
-      24: dict(name="Xeon E5-2650 v4", per_socket=12, l2=0.25, l3=30.0,
-               ticks=[1, 4, 6, 8, 12, 18, 24])}
+# node types, keyed by cores per node; main() picks one from the CPU model in summary.csv
+# l2_in_l3: the E5-2650 v4 L3 also holds what is in L2 (inclusive), the Gold 6226R L3 does not
+HW = {32: dict(name="Xeon Gold 6226R", cpu="Gold 6226R", per_socket=16, l2=1.0, l3=22.0,
+               l2_in_l3=False, ticks=[1, 4, 8, 12, 16, 24, 32]),     # L2 per core, L3 per socket, MB
+      24: dict(name="Xeon E5-2650 v4", cpu="E5-2650 v4", per_socket=12, l2=0.25, l3=30.0,
+               l2_in_l3=True, ticks=[1, 4, 6, 8, 12, 18, 24])}
 FULL = 32                                 # cores per node of the data set, set in main()
 BYTES_PER_POINT = 40                      # U, Unew, F + 2 temporaries, 8 B each (estimate)
 
@@ -134,8 +135,9 @@ def plot_exp1a(rows, stream):
                    label=f"STREAM, {smap[v]}")
     b.axvline(hw["per_socket"] + 0.5, color=AXIS, lw=0.8)
     b.set_xlim(0, FULL + 1)
-    b.set_ylim(0, max(FULL / 2, max(r["mlups_median"] / rs[0]["mlups_median"]
-                                     for rs in data.values() for r in rs) * 1.12))
+    top = [r["mlups_median"] / rs[0]["mlups_median"] for rs in data.values() for r in rs]
+    top += [v / s[1] for s in stream.values() if 1 in s for v in s.values()]
+    b.set_ylim(0, max(FULL / 2, max(top) * 1.12))
     b.set_xticks(hw["ticks"])
     b.set_xlabel("ranks / threads on one node")
     b.set_ylabel("speedup vs 1")
@@ -159,7 +161,7 @@ def plot_exp1b(rows):
         # grid size whose working set equals the cache the P ranks can use (estimate)
         hw = HW[FULL]
         sockets = 1 if p <= hw["per_socket"] else 2
-        cache = (p * hw["l2"] + sockets * hw["l3"]) * 1e6
+        cache = ((0 if hw["l2_in_l3"] else p * hw["l2"]) + sockets * hw["l3"]) * 1e6
         n_fit = (cache / BYTES_PER_POINT) ** (1 / 3)
         ax.axvline(n_fit, color=INK2, lw=1, ls=(0, (1, 2)))
         ax.set_xscale("log", base=2)
@@ -205,9 +207,10 @@ def plot_exp2(rows):
                             edgecolor="white", linewidth=1, label=f"{shape} ({dims})",
                             yerr=errbar(sr), error_kw={"ecolor": INK2, "elinewidth": 0.8})
             axs[row][1].bar(x, [100 * r["exchange_median_s"] / r["elapsed_median_s"] for r in sr],
-                            width, color=SHAPE_COLORS[shape], edgecolor="white", linewidth=1)
-        for c, (ylabel, title) in enumerate((("Mlup/s", "speed (bars: min–max of 3)"),
-                                             ("% of run time", "time spent in halo exchange"))):
+                            width, color=SHAPE_COLORS[shape], edgecolor="white", linewidth=1,
+                            label=f"{shape} ({dims})")
+        for c, (ylabel, title) in enumerate((("Mlup/s", "speed"),
+                                             ("% of run time", "halo exchange share"))):
             ax = axs[row][c]
             ax.set_xticks(range(len(Ns)))
             ax.set_xticklabels([str(n) for n in Ns])
@@ -216,14 +219,19 @@ def plot_exp2(rows):
             ax.grid(axis="x", visible=False)
             ax.set_title(f"({'abcd'[2 * row + c]}) P = {p}, {nodes} node{'s' * (nodes > 1)}: "
                          f"{title}", fontsize=9.5, loc="left")
-        axs[row][0].legend(loc="upper right")
+        axs[row][1].legend(loc="upper right")         # exchange share is small at large N
+    fig.text(0.5, -0.11 / len(groups), "error bars: min–max of the repeats; exchange share = slowest rank's exchange "
+             "time / run time (includes waiting)", ha="center", fontsize=7.5, color=INK2)
     save(fig, "exp2_shapes.png")
 
 
 def plot_exp2_rr(rows):
     # P = 64 (extra, two_nodes job, main runs only) and P = 3 nodes (report), N = 384
-    panels = [(p, pick(rows, exp, P=p, N=384)) for exp, p in (("exp2x", 64), ("exp2", 3 * FULL))]
-    panels = [(p, rs) for p, rs in panels if any(r["variant"].endswith("_rr") for r in rs)]
+    panels = []
+    for exp, p in (("exp2x", 64), ("exp2", 3 * FULL)):
+        rr = [r for r in pick(rows, exp, P=p) if r["variant"].endswith("_rr")]
+        if rr:                                        # block runs at the round robin N
+            panels.append((p, [r for r in pick(rows, exp, P=p) if r["N"] == rr[0]["N"]]))
     if not panels:
         return
     fig, axs = plt.subplots(1, len(panels), figsize=(W * 0.5 * len(panels), 2.7), squeeze=False,
@@ -242,7 +250,7 @@ def plot_exp2_rr(rows):
         ax.set_xticklabels(["slabs", "pencils", "cubes"])
         ax.set_ylabel("Mlup/s")
         ax.grid(axis="x", visible=False)
-        ax.set_title(f"({'ab'[i]}) P = {p}, {rs[0]['nodes']} nodes, N = 384", fontsize=9.5,
+        ax.set_title(f"({'ab'[i]}) P = {p}, {rs[0]['nodes']} nodes, N = {rs[0]['N']}", fontsize=9.5,
                      loc="left")
     fig.text(0.5, -0.04, "solid = block, hatched = round-robin (every neighbour on another node)",
              ha="center", fontsize=8, color=INK2)
@@ -312,10 +320,10 @@ def plot_exp3(rows):
     P = [r["P"] for r in strong]
     top = max(P)
     ax.plot([1, top], [1, top], ls=(0, (4, 3)), color=MUTED, lw=1.2)
-    ax.text(top * 0.45, top * 0.55, "ideal", color=MUTED, fontsize=8, ha="right")
+    ax.text(top * 0.8, top * 0.86, "ideal", color=MUTED, fontsize=8, ha="right")
     ax.plot(P, [t1 / r["elapsed_median_s"] for r in strong], color=BLUE, marker="o", mec="white",
             mew=0.8)
-    for r in [r for r in strong if r["P"] >= 8]:
+    for r in [r for r in strong if r["P"] >= FULL // 2]:
         ax.annotate(f"{t1 / r['elapsed_median_s']:.1f}", (r["P"], t1 / r["elapsed_median_s"]),
                     textcoords="offset points", xytext=(4, -10), fontsize=7.5, color=INK2)
     for b in (FULL, 2 * FULL):
@@ -332,6 +340,7 @@ def plot_exp3(rows):
         ax.plot([r["P"] for r in weak], [r["ns_per_point_sweep"] for r in weak], color=BLUE,
                 marker="o", mec="white", mew=0.8)
         ax.set_ylim(0, max(r["ns_per_point_sweep"] for r in weak) * 1.2)
+        ax.set_xticks([r["P"] for r in weak])
         ax.set_xlabel("ranks P (~240³ points per rank)")
         ax.set_ylabel("ns per point and sweep")
         ax.set_title("(b) weak scaling (flat = ideal)", fontsize=9.5, loc="left")
@@ -341,9 +350,11 @@ def plot_exp3(rows):
 def main():
     global FULL
     rows, stream = load()
-    FULL = max((r["P"] for r in rows if r["exp"] in ("exp1a", "exp1b")), default=32)
-    if FULL not in HW:
-        sys.exit(f"unknown node size {FULL} cores, add it to HW")
+    models = {r["cpu_model"] for r in rows}
+    found = [n for n, hw in HW.items() if any(hw["cpu"] in m for m in models)]
+    if len(models) != 1 or len(found) != 1:
+        sys.exit(f"expected one known node type, found CPU models {sorted(models)}")
+    FULL = found[0]
     print(f"node type: {HW[FULL]['name']} ({FULL} cores per node)")
     plot_exp1a(rows, stream)
     plot_exp1b(rows)

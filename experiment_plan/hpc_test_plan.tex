@@ -186,6 +186,15 @@ results/<job>_<jobid>/  one .out per run, env.txt, lscpu_<host>.txt, failures.tx
         \emph{Re-check at $N=96$:} on one node, slabs were 2.5 times faster than cubes at $N=96$ in
         compute time, not in exchange time; slabs and cubes at $N=64, 96, 128$ with block and spread
         placement test whether this repeats and depends on placement.
+  \item \textbf{Known limits (found in a review after submission).}
+        (i) In the extra Exp.~2 at $P=64$ (\texttt{two\_nodes}), \texttt{-{}-map-by node} on 2 nodes
+        puts only some neighbours on the other node: all for slabs, 50\,\% of the neighbour pairs for
+        pencils $8\times8\times1$, 33\,\% for cubes $4\times4\times4$ (rank strides that are even stay
+        on the same node). The report's round-robin runs at $P=96$ are not affected (every neighbour
+        on another node for all three splits).
+        (ii) STREAM ``spread'' with 24 threads ran as 8 + 16 threads on the two sockets (GCC's
+        \texttt{OMP\_PROC\_BIND=spread} gives the first $32 \bmod 24$ threads two cores each), so that
+        one point is not a spread measurement; all other STREAM points are 50/50 or one socket as intended.
 \end{enumerate}
 \end{note}
 
@@ -219,14 +228,16 @@ whole, not mixed with the 6226R results.
 \textbf{When:} if \texttt{two\_nodes} or \texttt{three\_nodes} has not run by Sunday 29 November
 in the evening, the five fallback jobs are submitted.
 
-\textbf{Node:} 2 sockets $\times$ 12 cores (2.2\,GHz), L2 256\,KB per core, L3 30\,MB per socket,
-4 memory channels per socket. The jobs select \texttt{model == XeonE5\_2650v4 \&\& maxmem < 260000}
-(only the 251\,GB nodes), \texttt{rusage[mem=8GB]} $=$ \texttt{-M 8GB} per core (192\,GB per node).
+\textbf{Node:} 2 sockets $\times$ 12 cores (2.2\,GHz), L2 256\,KB per core, L3 30\,MB per socket
+(inclusive), 4 memory channels per socket. The jobs select
+\texttt{model == XeonE5\_2650v4 \&\& maxmem < 260000} (exactly the 85 nodes with 251\,GB) and
+\texttt{rusage[mem=5GB]} $=$ \texttt{-M 5GB} per core, i.e.\ 120\,GB per node (the limit applies per
+node; the largest run needs $\approx$\,40--52\,GB on one node).
 
-\textbf{Same rules as the main plan:} same grid sizes, \textbf{same sweep counts} (from the
-6226R calibration, so a one-rank run takes about 4 minutes here, $\approx$\,50\,Mlup/s measured
-in the smoke test), 3 interleaved repeats, warm-up, whole nodes, \texttt{-{}-bind-to core},
-correctness check before the timed runs, STREAM on the same node as Exp.~1a.
+\textbf{Same rules as the main plan:} \textbf{same sweep rule and calibration} (from the 6226R, so
+a one-rank run takes about 4 minutes here; $\approx$\,50\,Mlup/s measured in the smoke test),
+3 interleaved repeats, 3 warm-up sweeps, whole nodes, \texttt{-{}-bind-to core}, a correctness check
+at the start of every job (all splits of 24, 48 or 72 ranks), STREAM on the same node as Exp.~1a.
 
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
@@ -239,37 +250,83 @@ correctness check before the timed runs, STREAM on the same node as Exp.~1a.
 1c nodes, same ranks & 32 ranks: 16+16, 11+11+10 & 24 ranks: 12+12, 8+8+8 \\
 2 shapes, 1 node & $32\times1\times1$, $8\times4\times1$, $4\times4\times2$ & $24\times1\times1$, $6\times4\times1$, $4\times3\times2$ \\
 2 shapes, 3 nodes & $96\times1\times1$, $12\times8\times1$, $6\times4\times4$ & $72\times1\times1$, $9\times8\times1$, $6\times4\times3$ \\
+2 grid sizes & $N = 96 \times (1, 2, 4, 8)$ & $N = 72 \times (1, 2, 4, 8)$ \\
+2 round-robin & $N = 384$, \texttt{-{}-map-by node} & $N = 288$, grid rank file \\
 3 strong ($N=960$) & 1, 2, 4, 8, 16, 32, 64, 96 & 1, 2, 4, 8, 12, 24, 48, 72 \\
 3 weak ($\approx 240^3$ per rank) & $P$ 1, 8, 27, 64, 96 & $P$ 1, 8, 24, 48, 72 \\
  & $N$ 240, 480, 720, 960, 1104 & $N$ 240, 480, 692, 872, 998 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Weak-scaling grids: $N = \operatorname{round}(240\,P^{1/3})$, so every rank has $\approx 240^3$
-points; time per point is corrected for the exact number per rank as in the main plan.
+
+Why the differences:
+\begin{itemize}
+  \item \textbf{Exp.~2 grid sizes.} The main plan uses $N = 96 \times (1,2,4,8)$, which every split of
+        32 and 96 ranks divides exactly. 72 does not divide 96--768 (slabs at $N=96$ would have blocks of
+        1 and 2 layers, and the waiting of the short ranks would show up as exchange time). The fallback
+        uses the same construction with 72: $N = 72, 144, 288, 576$, divided exactly by every split of
+        24 and 72 ranks. Round robin is at $4 \times 72 = 288$, as the main plan uses $4 \times 96 = 384$.
+  \item \textbf{Round robin as a grid rank file.} \texttt{-{}-map-by node} puts rank $r$ on node
+        $r \bmod 3$; for $6\times4\times3$ the $x$ and $y$ neighbours are 12 and 3 ranks apart, so
+        they would stay on the same node and only 20\,\% of the halo would cross the network. The rank
+        file puts the rank with coordinates $(x,y,z)$ on node $(x+y+z) \bmod 3$: every neighbour is on
+        another node, for all three splits, with 24 ranks per node (sockets alternating). This is what
+        the report's round robin is meant to do (``every neighbour on another node'').
+  \item \textbf{STREAM} uses explicit core lists, the same cores as the solver's compact and spread
+        ranks (spread: thread $j$ on core $(j \bmod 2) \cdot 12 + \lfloor j/2 \rfloor$), because
+        \texttt{OMP\_PROC\_BIND=spread} would put e.g.\ 18 threads as 6 + 12 on the two sockets.
+  \item \textbf{Exp.~1b at $P=24$} uses the split $4\times3\times2$; 3 does not divide the powers of two,
+        so the largest block is up to 12\,\% larger than the average at $N=16$ (3\,\% at 32 and 64,
+        under 1\,\% from $N=128$). Strong scaling ($N=960$) and Exp.~1a divide exactly; weak scaling
+        differs by under 1\,\% and is corrected by the points per rank.
+\end{itemize}
 The 75 settings, the reuse of Exp.~1a runs (strong scaling $P \le 12$ spread and $P = 24$ block,
-Exp.~1c on 1 node) and the one-node baseline in each multi-node job are the same as in the main plan.
+Exp.~1c on 1 node) and a one-node baseline in each multi-node job (FX01, FX02) follow the main plan.
 
 \textbf{Result of the check} (\texttt{python hpc/list\_runs.py -{}-fallback}): 75 settings,
 \textbf{68 distinct runs} $\times$ 3 = 204 timed runs, plus 2 baselines (FX01, FX02).
 
+\textbf{Run limits.} Estimated from the measured 6226R job times, with the E5 about 1.2$\times$ slower
+per core and 1.3--1.8$\times$ slower per node; \texttt{-W} is at least 2.4 times the slow estimate
+(these nodes are rarely busy, so a long limit costs little queue time).
+
 \begingroup\small
 \begin{verbatim}
-hpc/fallback.sh         node type, rank files, results_fb/ (sourced after config.sh)
-hpc/jobs/
-  fb_1node_a.sh   1 node   correctness P=24, STREAM, Exp 1a          (-W 2:30, ~75 min)
-  fb_1node_b.sh   1 node   Exp 1b                                    (-W 2:30, ~85 min)
-  fb_1node_c.sh   1 node   Exp 2 P=24, Exp 3 weak P=1, 8, 24         (-W 2:00, ~65 min)
-  fb_2nodes.sh    2 nodes  correctness P=48, Exp 1c, Exp 3 P=48      (-W 1:00, ~30 min)
-  fb_3nodes.sh    3 nodes  correctness P=72, Exp 1c, Exp 2 P=72,
-                           Exp 3 P=72                                (-W 1:30, ~40 min)
-
-mkdir -p results_fb
-bash hpc/submit_all.sh fb_1node_a fb_1node_b fb_1node_c fb_2nodes fb_3nodes
-python hpc/collect_results.py results_fb
-python hpc/plot_results.py results_fb
+hpc/fallback.sh         node type, rank files, grid sizes, results_fb/
+hpc/jobs/                                                          -W     expected
+  fb_1node_a.sh   1 node   check P=24, STREAM, Exp 1a              4:00   85-100 min
+  fb_1node_b.sh   1 node   check P=24, Exp 1b                      4:30   90-100 min
+  fb_1node_c.sh   1 node   check P=24, Exp 2 P=24, weak P=1,8,24   4:00   80-100 min
+  fb_2nodes.sh    2 nodes  check P=48, Exp 1c, Exp 3 P=48          2:30   40-55 min
+  fb_3nodes.sh    3 nodes  check P=72, Exp 1c, Exp 2 P=72,
+                           Exp 3 P=72                              3:00   55-75 min
+hpc/fb_rehearsal.sh     dress rehearsal: the same 5 jobs, every run, 2 sweeps, 1 repeat
+hpc/verify_runs.py      checks every finished run against hpc/runs_fb.csv
 \end{verbatim}
 \endgroup
+
+\textbf{Procedure.}
+(1) \emph{Dress rehearsal}, about 5--15 minutes per job (jobs named \texttt{rh\_<job>}), results in \texttt{results\_fbsmoke/}.
+Every run starts exactly as in the real job (same $P$, split, $N$, placement, nodes and memory),
+so a crash, a memory limit, a wrong placement or a missing file shows up here.
+(2) \emph{Real runs}, if \texttt{two\_nodes} or \texttt{three\_nodes} has not run by Sunday
+29 November in the evening. (3) \emph{Check and collect.}
+\begingroup\small
+\begin{verbatim}
+(1) bash -l hpc/fb_rehearsal.sh
+    python3 hpc/verify_runs.py results_fbsmoke --fallback --rehearsal --require-all
+(2) bash hpc/submit_all.sh fb_1node_a fb_1node_b fb_1node_c fb_2nodes fb_3nodes
+(3) python3 hpc/verify_runs.py --fallback --require-all
+    python3 hpc/collect_results.py results_fb
+    python hpc/plot_results.py results_fb
+\end{verbatim}
+\endgroup
+\texttt{verify\_runs.py} checks for every run: it finished; split, $N$, sweeps, warm-up, nodes and CPU
+model as planned; each repeat exactly once; and the node and core of every rank (compact, spread,
+rank files, grid), plus that every neighbour pair is on different nodes in the round-robin runs.
+It also checks the correctness check of every job and every STREAM result, including the core of
+each STREAM thread. A job stops at once if its name (\texttt{rh\_} or not) does not match the
+rehearsal setting, so rehearsal and real data cannot mix.
 
 \subsection*{Fallback: every run, per job}
 \input{hpc_fb_runs_table}

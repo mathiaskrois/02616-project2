@@ -4,12 +4,12 @@
 #BSUB -n 48
 #BSUB -R "span[ptile=24]"
 #BSUB -R "select[model == XeonE5_2650v4 && maxmem < 260000]"
-#BSUB -R "rusage[mem=8GB]"
-#BSUB -M 8GB
-#BSUB -W 1:00
+#BSUB -R "rusage[mem=5GB]"
+#BSUB -M 5GB
+#BSUB -W 2:30
 #BSUB -o results_fb/lsf_fb_2nodes_%J.out
 #BSUB -e results_fb/lsf_fb_2nodes_%J.err
-# fallback (see hpc/fallback.sh): the 2 node runs (3 settings + baseline), ~30 min
+# fallback (see hpc/fallback.sh): the 2 node runs (3 settings + baseline), ~40-55 min (-W >= 2.4x the slow estimate)
 # - check_parallel P = 48
 # - exp 1c: 24 ranks on 2 nodes (12+12, rankfile) + the same 24 ranks on 1 node in this job (base)
 # - exp 3 strong P = 48 (N = 960) and weak P = 48 (N = 872)

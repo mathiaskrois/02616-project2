@@ -15,7 +15,11 @@ if [ -z "$R1_MLUPS" ] && [ -z "$after" ]; then
     echo "R1_MLUPS is not set: run 'bsub < hpc/jobs/00_setup.sh' first, or use --after <setup jobid>." >&2
     exit 1
 fi
-mkdir -p "$RESULTS_DIR"
+if [ -n "$FB_SMOKE" ]; then
+    echo "FB_SMOKE is set in this shell: the jobs would run as a rehearsal. 'unset FB_SMOKE' first." >&2
+    exit 1
+fi
+mkdir -p "$RESULTS_DIR" "$PROJECT_DIR/results_fb"
 jobs=${*:-"exp1a_ranks exp1b_gridsize exp2_shapes_1node exp3_weak_1node two_nodes three_nodes"}
 
 if [ -n "$R1_MLUPS" ]; then

@@ -4,13 +4,14 @@
 #BSUB -n 24
 #BSUB -R "span[ptile=24]"
 #BSUB -R "select[model == XeonE5_2650v4 && maxmem < 260000]"
-#BSUB -R "rusage[mem=8GB]"
-#BSUB -M 8GB
-#BSUB -W 2:30
+#BSUB -R "rusage[mem=5GB]"
+#BSUB -M 5GB
+#BSUB -W 4:00
 #BSUB -o results_fb/lsf_fb_1node_a_%J.out
 #BSUB -e results_fb/lsf_fb_1node_a_%J.err
-# fallback (see hpc/fallback.sh): exp 1a on 1 node (16 settings), ~75 min
-# P = 1..24, N = 960, compact and spread. correctness P = 24 and STREAM (1-24 threads) first
+# fallback (see hpc/fallback.sh): exp 1a on 1 node (16 settings), ~85-100 min (-W >= 2.4x the slow estimate)
+# P = 1..24, N = 960, compact and spread. correctness P = 24 and STREAM (1-24 threads, on the
+# same cores as the compact / spread ranks) first
 # also used for exp 1c (1 node) and exp 3 strong P <= 24
 cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh && source hpc/fallback.sh
 job_init fb_1node_a 1 24
@@ -25,8 +26,12 @@ if [ -n "$DRY_RUN" ]; then
 elif bash hpc/stream/build_stream.sh "$OUT_DIR/stream"; then
     for bind in close spread; do
         for t in $RANKS; do
-            OMP_NUM_THREADS=$t OMP_PLACES=cores OMP_PROC_BIND=$bind \
-                "$OUT_DIR/stream" > "$OUT_DIR/stream_${bind}_t${t}.txt" 2>&1
+            # explicit cores, the same as the solver's compact / spread ranks. (OMP_PROC_BIND=spread
+            # w OMP_PLACES=cores puts e.g. 18 threads as 6 + 12 on the two sockets, not 9 + 9)
+            places=$(awk -v t="$t" -v b="$bind" -v s=$((CORES_PER_NODE / 2)) 'BEGIN {
+                for (j = 0; j < t; j++) printf "%s{%d}", (j ? "," : ""), (b == "spread" ? (j % 2) * s + int(j / 2) : j) }')
+            { echo "OMP_PLACES=$places"; OMP_NUM_THREADS=$t OMP_PLACES="$places" OMP_PROC_BIND=close \
+                OMP_DISPLAY_AFFINITY=true "$OUT_DIR/stream"; } > "$OUT_DIR/stream_${bind}_t${t}.txt" 2>&1
             echo "STREAM $bind t=$t: $(grep '^Triad' "$OUT_DIR/stream_${bind}_t${t}.txt")"
         done
     done

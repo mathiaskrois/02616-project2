@@ -57,7 +57,8 @@ cpu_info() {
     lscpu 2>/dev/null || sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "no cpu info"
 }
 
-# mpi_flags MAP -> mpirun flags. MAP is a --map-by value or rankfile_A+B+...
+# mpi_flags MAP [DIMS] -> mpirun flags. MAP is a --map-by value, rankfile_A+B+... or grid
+# (grid needs DIMS, e.g. 6x4x3)
 mpi_flags() {
     if [ -n "$LOCAL" ]; then
         return
@@ -65,6 +66,7 @@ mpi_flags() {
     local env_flags="-x PATH -x LD_LIBRARY_PATH -x OMP_NUM_THREADS -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS"
     case "$1" in
         rankfile_*) echo "--rankfile $(make_rankfile "${1#rankfile_}") --report-bindings $env_flags" ;;
+        grid)       echo "--rankfile $(make_gridfile "$2") --report-bindings $env_flags" ;;
         *)          echo "--map-by $1 --bind-to core --report-bindings $env_flags" ;;
     esac
 }
@@ -77,6 +79,31 @@ make_rankfile() {
     hosts=$(echo ${LSB_MCPU_HOSTS:-$(hostname) 32} | awk '{for (i = 1; i <= NF; i += 2) print $i}')
     echo "$counts" | tr '+' '\n' | paste - <(echo "$hosts" | head -n "$(echo "$counts" | tr '+' '\n' | wc -l)") |
         awk '{ for (j = 0; j < $1; j++) printf "rank %d=%s slot=%d:%d\n", r++, $2, j % 2, int(j / 2) }' > "$file"
+    echo "$file"
+}
+
+# make_gridfile DXxDYxDZ  round robin where every neighbour is on another node: rank r w coords
+# (x, y, z) (row major, as MPI Create_cart) goes to node (x+y+z) mod #nodes (the job's first
+# JOB_NODES hosts), so ranks
+# that differ by 1 in one coord are never on the same node. (--map-by node only does this when
+# the strides of the split are not multiples of #nodes, e.g. not for 6x4x3 on 3 nodes.) inside a
+# node the ranks alternate socket 0/1. prints the filename
+make_gridfile() {
+    local dims=$1 file="$OUT_DIR/gridfile_$1.txt"
+    local hosts
+    if ! [[ $dims =~ ^[0-9]+x[0-9]+x[0-9]+$ ]] || ! [[ $JOB_NODES =~ ^[0-9]+$ ]]; then
+        echo "make_gridfile: needs dims like 6x4x3 and JOB_NODES (got '$dims', '$JOB_NODES')" >&2
+        return 1
+    fi
+    hosts=$(echo ${LSB_MCPU_HOSTS:-$(hostname) 32} | awk '{for (i = 1; i <= NF; i += 2) print $i}' |
+            head -n "$JOB_NODES" | tr '\n' ' ')
+    awk -v dims="$dims" -v hosts="$hosts" 'BEGIN {
+        split(dims, d, "x"); n = split(hosts, h, " ")
+        for (r = 0; r < d[1] * d[2] * d[3]; r++) {
+            k = (int(r / (d[2] * d[3])) + int(r / d[3]) % d[2] + r % d[3]) % n
+            j = c[k]++
+            printf "rank %d=%s slot=%d:%d\n", r, h[k + 1], j % 2, int(j / 2)
+        } }' > "$file"
     echo "$file"
 }
 
@@ -166,10 +193,10 @@ run_case() {
     local pre=()
     # Under LSF, OpenMPI 4.1 replaces --rankfile with LSF's own affinity file
     # (LSB_AFFINITY_HOSTFILE), so hide that file from mpirun for rank-file runs
-    if [[ "$map" == rankfile_* ]] && [ -z "$LOCAL" ]; then
+    if [[ "$map" == rankfile_* || "$map" == grid ]] && [ -z "$LOCAL" ]; then
         pre=(env -u LSB_AFFINITY_HOSTFILE)
     fi
-    local cmd=("${pre[@]}" mpirun -n "$p" $(mpi_flags "$map")
+    local cmd=("${pre[@]}" mpirun -n "$p" $(mpi_flags "$map" "$dims")
                "$PYTHON" "$PROJECT_DIR/Poisson_parallel.py"
                --N "$n" --max_iter "$sweeps" --tol 0 --warmup "$WARMUP" --label "$label")
     if [ "$dims" != "auto" ]; then
@@ -198,8 +225,10 @@ run_check() {
     fi
     local out="$OUT_DIR/check_parallel_P${p}.txt"
     mpirun -n "$p" $(mpi_flags "$map") "$PYTHON" "$PROJECT_DIR/check_parallel.py" > "$out" 2>&1
-    echo "check_parallel P=$p: $(tail -1 "$out")"
-    if [ "$(tail -1 "$out")" != "ALL OK" ]; then
+    local rc=$?
+    # not tail -1: mpirun may print notes after the last line of a multi node run
+    echo "check_parallel P=$p: rc=$rc, $(grep -x 'ALL OK' "$out" || grep -m1 'FAILED' "$out" || tail -1 "$out")"
+    if [ $rc -ne 0 ] || ! grep -qx 'ALL OK' "$out"; then
         JOB_FAILS=$((JOB_FAILS + 1))
         echo "FAILED check_parallel P=$p, see $out" | tee -a "$OUT_DIR/failures.txt"
         return 1

@@ -84,25 +84,36 @@ time per sweep etc.) and `results/stream.csv`.
 ## Fallback: everything on 24 core nodes
 
 If `two_nodes` or `three_nodes` hasn't run by Sunday 29 Nov evening, run the whole plan again on
-XeonE5_2650v4 nodes (2 x 12 cores, often free) so all results come from one node type. Same N and
-sweeps, 24 / 48 / 72 ranks instead of 32 / 64 / 96. Details: fallback section of
-`experiment_plan/hpc_test_plan.tex`, settings in `hpc/fallback.sh`.
+XeonE5_2650v4 nodes (2 x 12 cores, often free; only the 85 nodes w 251 GB) so all results come
+from one node type. Same sweep rule, 24 / 48 / 72 ranks instead of 32 / 64 / 96, exp 2 at
+N = 72 x (1, 2, 4, 8) so every split divides N, round robin as a grid rank file (every neighbour
+on another node). Details and why: fallback section of `experiment_plan/hpc_test_plan.tex`,
+settings in `hpc/fallback.sh`.
 
 ```bash
-mkdir -p results_fb
+# 1. dress rehearsal: the same 5 jobs as rh_<job>, every run, 2 sweeps, 1 repeat (~5-15 min per job)
+bash -l hpc/fb_rehearsal.sh
+python3 hpc/verify_runs.py results_fbsmoke --fallback --rehearsal --require-all
+# 2. the real runs
 bash hpc/submit_all.sh fb_1node_a fb_1node_b fb_1node_c fb_2nodes fb_3nodes
-python hpc/collect_results.py results_fb
+# 3. check and collect
+python3 hpc/verify_runs.py --fallback --require-all
+python3 hpc/collect_results.py results_fb
 python hpc/plot_results.py results_fb
-python hpc/list_runs.py --fallback          # coverage check of the fallback jobs
+python hpc/list_runs.py --fallback          # coverage check of the fallback jobs (no cluster needed)
 ```
 
-| Job | Nodes | Content |
-|---|---|---|
-| `fb_1node_a` | 1 | check P = 24, STREAM, exp 1a (P = 1..24) |
-| `fb_1node_b` | 1 | exp 1b (P = 1, 24) |
-| `fb_1node_c` | 1 | exp 2 P = 24, exp 3 weak P = 1, 8, 24 |
-| `fb_2nodes` | 2 | check P = 48, exp 1c (12+12), exp 3 strong + weak P = 48, 1 node baseline |
-| `fb_3nodes` | 3 | check P = 72, exp 1c (8+8+8), exp 2 P = 72 (block + round robin), exp 3 strong + weak P = 72, 1 node baseline |
+| Job | Nodes | Content | -W | expected |
+|---|---|---|---|---|
+| `fb_1node_a` | 1 | check P = 24, STREAM, exp 1a (P = 1..24) | 4:00 | 85-100 min |
+| `fb_1node_b` | 1 | check P = 24, exp 1b (P = 1, 24) | 4:30 | 90-100 min |
+| `fb_1node_c` | 1 | check P = 24, exp 2 P = 24, exp 3 weak P = 1, 8, 24 | 4:00 | 80-100 min |
+| `fb_2nodes` | 2 | check P = 48, exp 1c (12+12), exp 3 strong + weak P = 48, 1 node baseline | 2:30 | 40-55 min |
+| `fb_3nodes` | 3 | check P = 72, exp 1c (8+8+8), exp 2 P = 72 (block + grid round robin), exp 3 strong + weak P = 72, 1 node baseline | 3:00 | 55-75 min |
+
+`verify_runs.py` (also for the main runs: `python3 hpc/verify_runs.py`) checks every finished run:
+finished, split / N / sweeps / warm-up / nodes / CPU model as planned, each repeat once, the
+node and core of every rank, the correctness check of every job and every STREAM result.
 
 ## Testing locally
 

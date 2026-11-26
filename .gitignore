@@ -21,6 +21,7 @@ __pycache__/
 results/
 results_smoke/
 results_fb/
+results_fbsmoke/
 hpc/calibration.env
 hpc/stream/stream.c
 hpc/stream/stream
