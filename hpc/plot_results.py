@@ -252,7 +252,11 @@ def plot_exp2_rr(rows):
         ax.grid(axis="x", visible=False)
         ax.set_title(f"({'ab'[i]}) P = {p}, {rs[0]['nodes']} nodes, N = {rs[0]['N']}", fontsize=9.5,
                      loc="left")
-    fig.text(0.5, -0.04, "solid = block, hatched = round-robin (every neighbour on another node)",
+    # only the report run (P = 3 full nodes) puts every neighbour on another node; the extra
+    # P = 64 run uses --map-by node, which keeps some neighbours on the same node
+    note = (f"P = {3 * FULL}: every neighbour on another node; P = 64: only some"
+            if len(panels) > 1 else "every neighbour on another node")
+    fig.text(0.5, -0.04, f"solid = block, hatched = round-robin ({note})",
              ha="center", fontsize=8, color=INK2)
     save(fig, "exp2_roundrobin.png")
 
