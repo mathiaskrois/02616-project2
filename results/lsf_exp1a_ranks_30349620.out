@@ -1,0 +1,152 @@
+Results go to /zhome/c3/1/167609/02616-project2/results/exp1a_ranks_30349620
+STREAM close t=1: Triad:          14283.6     0.168259     0.168025     0.168630
+STREAM close t=2: Triad:          28715.3     0.083661     0.083579     0.083894
+STREAM close t=4: Triad:          56381.7     0.042639     0.042567     0.042838
+STREAM close t=8: Triad:          72714.2     0.033052     0.033006     0.033108
+STREAM close t=12: Triad:          76530.8     0.031374     0.031360     0.031403
+STREAM close t=16: Triad:          76002.1     0.031607     0.031578     0.031656
+STREAM close t=24: Triad:         113426.0     0.021184     0.021159     0.021246
+STREAM close t=32: Triad:         151571.7     0.015862     0.015834     0.015907
+STREAM spread t=1: Triad:          14285.1     0.168292     0.168007     0.168754
+STREAM spread t=2: Triad:          28562.3     0.084234     0.084027     0.084793
+STREAM spread t=4: Triad:          57083.2     0.042145     0.042044     0.042789
+STREAM spread t=8: Triad:         112396.4     0.021398     0.021353     0.021882
+STREAM spread t=12: Triad:         131241.2     0.018339     0.018287     0.018366
+STREAM spread t=16: Triad:         144710.2     0.016635     0.016585     0.016888
+STREAM spread t=24: Triad:         113955.0     0.021129     0.021061     0.021260
+STREAM spread t=32: Triad:         151457.6     0.016965     0.015846     0.031259
+06:57:03 exp1a:compact:r1  P=1 map=core dims=auto N=960 sweeps=14
+07:01:35 exp1a:spread:r1  P=1 map=socket dims=auto N=960 sweeps=14
+07:06:06 exp1a:compact:r1  P=2 map=core dims=auto N=960 sweeps=14
+07:08:23 exp1a:spread:r1  P=2 map=socket dims=auto N=960 sweeps=14
+07:10:39 exp1a:compact:r1  P=4 map=core dims=auto N=960 sweeps=14
+07:11:49 exp1a:spread:r1  P=4 map=socket dims=auto N=960 sweeps=14
+07:12:57 exp1a:compact:r1  P=8 map=core dims=auto N=960 sweeps=14
+07:13:44 exp1a:spread:r1  P=8 map=socket dims=auto N=960 sweeps=14
+07:14:21 exp1a:compact:r1  P=12 map=core dims=auto N=960 sweeps=14
+07:15:01 exp1a:spread:r1  P=12 map=socket dims=auto N=960 sweeps=14
+07:15:29 exp1a:compact:r1  P=16 map=core dims=auto N=960 sweeps=14
+07:16:07 exp1a:spread:r1  P=16 map=socket dims=auto N=960 sweeps=14
+07:16:30 exp1a:compact:r1  P=24 map=core dims=auto N=960 sweeps=14
+07:16:57 exp1a:spread:r1  P=24 map=socket dims=auto N=960 sweeps=14
+07:17:17 exp1a:compact:r1  P=32 map=core dims=auto N=960 sweeps=14
+07:17:37 exp1a:spread:r1  P=32 map=socket dims=auto N=960 sweeps=14
+07:17:57 exp1a:compact:r2  P=1 map=core dims=auto N=960 sweeps=14
+07:22:26 exp1a:spread:r2  P=1 map=socket dims=auto N=960 sweeps=14
+07:26:55 exp1a:compact:r2  P=2 map=core dims=auto N=960 sweeps=14
+07:29:10 exp1a:spread:r2  P=2 map=socket dims=auto N=960 sweeps=14
+07:31:26 exp1a:compact:r2  P=4 map=core dims=auto N=960 sweeps=14
+07:32:36 exp1a:spread:r2  P=4 map=socket dims=auto N=960 sweeps=14
+07:33:44 exp1a:compact:r2  P=8 map=core dims=auto N=960 sweeps=14
+07:34:30 exp1a:spread:r2  P=8 map=socket dims=auto N=960 sweeps=14
+07:35:07 exp1a:compact:r2  P=12 map=core dims=auto N=960 sweeps=14
+07:35:47 exp1a:spread:r2  P=12 map=socket dims=auto N=960 sweeps=14
+07:36:15 exp1a:compact:r2  P=16 map=core dims=auto N=960 sweeps=14
+07:36:53 exp1a:spread:r2  P=16 map=socket dims=auto N=960 sweeps=14
+07:37:17 exp1a:compact:r2  P=24 map=core dims=auto N=960 sweeps=14
+07:37:43 exp1a:spread:r2  P=24 map=socket dims=auto N=960 sweeps=14
+07:38:04 exp1a:compact:r2  P=32 map=core dims=auto N=960 sweeps=14
+07:38:24 exp1a:spread:r2  P=32 map=socket dims=auto N=960 sweeps=14
+07:38:44 exp1a:compact:r3  P=1 map=core dims=auto N=960 sweeps=14
+07:43:15 exp1a:spread:r3  P=1 map=socket dims=auto N=960 sweeps=14
+07:47:47 exp1a:compact:r3  P=2 map=core dims=auto N=960 sweeps=14
+07:50:03 exp1a:spread:r3  P=2 map=socket dims=auto N=960 sweeps=14
+07:52:19 exp1a:compact:r3  P=4 map=core dims=auto N=960 sweeps=14
+07:53:30 exp1a:spread:r3  P=4 map=socket dims=auto N=960 sweeps=14
+07:54:38 exp1a:compact:r3  P=8 map=core dims=auto N=960 sweeps=14
+07:55:25 exp1a:spread:r3  P=8 map=socket dims=auto N=960 sweeps=14
+07:56:02 exp1a:compact:r3  P=12 map=core dims=auto N=960 sweeps=14
+07:56:43 exp1a:spread:r3  P=12 map=socket dims=auto N=960 sweeps=14
+07:57:10 exp1a:compact:r3  P=16 map=core dims=auto N=960 sweeps=14
+07:57:48 exp1a:spread:r3  P=16 map=socket dims=auto N=960 sweeps=14
+07:58:12 exp1a:compact:r3  P=24 map=core dims=auto N=960 sweeps=14
+07:58:38 exp1a:spread:r3  P=24 map=socket dims=auto N=960 sweeps=14
+07:59:00 exp1a:compact:r3  P=32 map=core dims=auto N=960 sweeps=14
+07:59:20 exp1a:spread:r3  P=32 map=socket dims=auto N=960 sweeps=14
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30349620: <exp1a_ranks> in cluster <dcc> Done
+
+Job <exp1a_ranks> was submitted from host <hpclogin1> by user <s214422> in cluster <dcc> at Tue Nov 24 09:54:30 2026
+Job was executed on host(s) <32*n-62-12-7>, in queue <hpc>, as user <s214422> in cluster <dcc> at Thu Nov 26 06:55:52 2026
+</zhome/c3/1/167609> was used as the home directory.
+</zhome/c3/1/167609/02616-project2> was used as the working directory.
+Started at Thu Nov 26 06:55:52 2026
+Terminated at Thu Nov 26 07:59:40 2026
+Results reported at Thu Nov 26 07:59:40 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash
+#BSUB -J exp1a_ranks
+#BSUB -q hpc
+#BSUB -n 32
+#BSUB -R "span[ptile=32]"
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -R "rusage[mem=10GB]"
+#BSUB -M 10GB
+#BSUB -W 4:00
+#BSUB -o results/lsf_exp1a_ranks_%J.out
+#BSUB -e results/lsf_exp1a_ranks_%J.err
+# Exp 1a - ranks on one node (report Table "All experiments", 16 settings).
+#   P = 1, 2, 4, 8, 12, 16, 24, 32; N = 960; cubes (MPI.Compute_dims)
+#   placements: compact (--map-by core) and spread (--map-by socket)
+#   STREAM reference on the same node first: threads 1..32, close and spread.
+# Reused by: Exp 1c (1 node) = spread P=32; Exp 3 strong P<=16 = spread,
+#            Exp 3 strong P=32 (block) = compact P=32.
+cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
+job_init exp1a_ranks 1 32
+
+RANKS="1 2 4 8 12 16 24 32"
+
+# STREAM triad bandwidth on this node
+if [ -n "$DRY_RUN" ]; then
+    for bind in close spread; do for t in $RANKS; do echo "DRYSTREAM|$JOB_NAME|$bind|$t"; done; done
+elif bash hpc/stream/build_stream.sh "$OUT_DIR/stream"; then
+    for bind in close spread; do
+        for t in $RANKS; do
+            OMP_NUM_THREADS=$t OMP_PLACES=cores OMP_PROC_BIND=$bind \
+                "$OUT_DIR/stream" > "$OUT_DIR/stream_${bind}_t${t}.txt" 2>&1
+            echo "STREAM $bind t=$t: $(grep '^Triad' "$OUT_DIR/stream_${bind}_t${t}.txt")"
+        done
+    done
+else
+    echo "STREAM skipped (no hpc/stream/stream.c)" | tee -a "$OUT_DIR/failures.txt"
+fi
+
+S=$(sweeps_for 960)
+for rep in $(seq 1 "$REPEATS"); do
+    for P in $RANKS; do
+        run_case exp1a compact "$P" "$MAP_COMPACT" auto 960 "$S" "$rep"
+        run_case exp1a spread  "$P" "$MAP_SPREAD"  auto 960 "$S" "$rep"
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   19481.00 sec.
+    Max Memory :                                 34340 MB
+    Average Memory :                             27078.44 MB
+    Total Requested Memory :                     327680.00 MB
+    Delta Memory :                               293340.00 MB
+    Max Swap :                                   -
+    Max Processes :                              36
+    Max Threads :                                140
+    Run time :                                   3828 sec.
+    Turnaround time :                            165910 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <results/lsf_exp1a_ranks_30349620.err> for stderr output of this job.
+

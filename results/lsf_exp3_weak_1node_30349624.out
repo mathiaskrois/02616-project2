@@ -1,0 +1,77 @@
+Results go to /zhome/c3/1/167609/02616-project2/results/exp3_weak_1node_30349624
+20:06:40 exp3weak:spread:r1  P=1 map=socket dims=auto N=240 sweeps=902
+20:10:07 exp3weak:spread:r1  P=8 map=socket dims=auto N=480 sweeps=902
+20:13:53 exp3weak:spread:r1  P=27 map=socket dims=auto N=720 sweeps=902
+20:20:45 exp3weak:spread:r2  P=1 map=socket dims=auto N=240 sweeps=902
+20:24:12 exp3weak:spread:r2  P=8 map=socket dims=auto N=480 sweeps=902
+20:27:58 exp3weak:spread:r2  P=27 map=socket dims=auto N=720 sweeps=902
+20:34:50 exp3weak:spread:r3  P=1 map=socket dims=auto N=240 sweeps=902
+20:38:17 exp3weak:spread:r3  P=8 map=socket dims=auto N=480 sweeps=902
+20:42:03 exp3weak:spread:r3  P=27 map=socket dims=auto N=720 sweeps=902
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30349624: <exp3_weak_1node> in cluster <dcc> Done
+
+Job <exp3_weak_1node> was submitted from host <hpclogin1> by user <s214422> in cluster <dcc> at Tue Nov 24 09:54:31 2026
+Job was executed on host(s) <32*n-62-11-56>, in queue <hpc>, as user <s214422> in cluster <dcc> at Thu Nov 26 20:06:30 2026
+</zhome/c3/1/167609> was used as the home directory.
+</zhome/c3/1/167609/02616-project2> was used as the working directory.
+Started at Thu Nov 26 20:06:30 2026
+Terminated at Thu Nov 26 20:48:55 2026
+Results reported at Thu Nov 26 20:48:55 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash
+#BSUB -J exp3_weak_1node
+#BSUB -q hpc
+#BSUB -n 32
+#BSUB -R "span[ptile=32]"
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -R "rusage[mem=10GB]"
+#BSUB -M 10GB
+#BSUB -W 3:00
+#BSUB -o results/lsf_exp3_weak_1node_%J.out
+#BSUB -e results/lsf_exp3_weak_1node_%J.err
+# Exp 3 - weak scaling, the part that fits on 1 node (3 of 5 settings), spread.
+#   ~240^3 points per rank: P = 1, 8, 27 with N = 240, 480, 720 (cubes).
+#   One fixed sweep count for all weak runs: sweeps_for 240.
+#   P = 64 and 96 run in three_nodes.sh with the same sweep count.
+cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
+job_init exp3_weak_1node 1 32
+
+W=$(sweeps_for 240)
+for rep in $(seq 1 "$REPEATS"); do
+    run_case exp3weak spread 1  "$MAP_SPREAD" auto 240 "$W" "$rep"
+    run_case exp3weak spread 8  "$MAP_SPREAD" auto 480 "$W" "$rep"
+    run_case exp3weak spread 27 "$MAP_SPREAD" auto 720 "$W" "$rep"
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   39316.28 sec.
+    Max Memory :                                 16696 MB
+    Average Memory :                             8299.65 MB
+    Total Requested Memory :                     327680.00 MB
+    Delta Memory :                               310984.00 MB
+    Max Swap :                                   -
+    Max Processes :                              31
+    Max Threads :                                116
+    Run time :                                   2545 sec.
+    Turnaround time :                            212064 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <results/lsf_exp3_weak_1node_30349624.err> for stderr output of this job.
+

@@ -1,0 +1,77 @@
+# Thu Nov 26 07:15:01 CET 2026  exp1a:spread:r1
+# mpirun -n 12 --map-by socket --bind-to core --report-bindings -x PATH -x LD_LIBRARY_PATH -x OMP_NUM_THREADS -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS /appl9/python/3.11.4/bin/python3 /zhome/c3/1/167609/02616-project2/Poisson_parallel.py --N 960 --max_iter 14 --tol 0 --warmup 3 --label exp1a:spread:r1
+# lscpu: Architecture:                            x86_64
+# lscpu: CPU op-mode(s):                          32-bit, 64-bit
+# lscpu: Address sizes:                           46 bits physical, 48 bits virtual
+# lscpu: Byte Order:                              Little Endian
+# lscpu: CPU(s):                                  32
+# lscpu: On-line CPU(s) list:                     0-31
+# lscpu: Vendor ID:                               GenuineIntel
+# lscpu: Model name:                              Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz
+# lscpu: CPU family:                              6
+# lscpu: Model:                                   85
+# lscpu: Thread(s) per core:                      1
+# lscpu: Core(s) per socket:                      16
+# lscpu: Socket(s):                               2
+# lscpu: Stepping:                                7
+# lscpu: BogoMIPS:                                5800.00
+# lscpu: Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cdp_l3 invpcid_single intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm arat pln pts hwp_epp pku ospke avx512_vnni md_clear flush_l1d arch_capabilities
+# lscpu: Virtualization:                          VT-x
+# lscpu: L1d cache:                               1 MiB (32 instances)
+# lscpu: L1i cache:                               1 MiB (32 instances)
+# lscpu: L2 cache:                                32 MiB (32 instances)
+# lscpu: L3 cache:                                44 MiB (2 instances)
+# lscpu: NUMA node(s):                            2
+# lscpu: NUMA node0 CPU(s):                       0-15
+# lscpu: NUMA node1 CPU(s):                       16-31
+# lscpu: Vulnerability Gather data sampling:      Mitigation; Microcode
+# lscpu: Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+# lscpu: Vulnerability Itlb multihit:             Processor vulnerable
+# lscpu: Vulnerability L1tf:                      Not affected
+# lscpu: Vulnerability Mds:                       Not affected
+# lscpu: Vulnerability Meltdown:                  Not affected
+# lscpu: Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT disabled
+# lscpu: Vulnerability Reg file data sampling:    Not affected
+# lscpu: Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
+# lscpu: Vulnerability Spec rstack overflow:      Not affected
+# lscpu: Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+# lscpu: Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+# lscpu: Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
+# lscpu: Vulnerability Srbds:                     Not affected
+# lscpu: Vulnerability Tsa:                       Not affected
+# lscpu: Vulnerability Tsx async abort:           Mitigation; TSX disabled
+# lscpu: Vulnerability Vmscape:                   Vulnerable
+[n-62-12-7:1078912] MCW rank 5 bound to socket 1[core 18[hwt 0]]: [./././././././././././././././.][././B/././././././././././././.]
+[n-62-12-7:1078912] MCW rank 6 bound to socket 0[core 3[hwt 0]]: [./././B/./././././././././././.][./././././././././././././././.]
+[n-62-12-7:1078912] MCW rank 7 bound to socket 1[core 19[hwt 0]]: [./././././././././././././././.][./././B/./././././././././././.]
+[n-62-12-7:1078912] MCW rank 8 bound to socket 0[core 4[hwt 0]]: [././././B/././././././././././.][./././././././././././././././.]
+[n-62-12-7:1078912] MCW rank 9 bound to socket 1[core 20[hwt 0]]: [./././././././././././././././.][././././B/././././././././././.]
+[n-62-12-7:1078912] MCW rank 10 bound to socket 0[core 5[hwt 0]]: [./././././B/./././././././././.][./././././././././././././././.]
+[n-62-12-7:1078912] MCW rank 11 bound to socket 1[core 21[hwt 0]]: [./././././././././././././././.][./././././B/./././././././././.]
+[n-62-12-7:1078912] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././././././././././././././.][./././././././././././././././.]
+[n-62-12-7:1078912] MCW rank 1 bound to socket 1[core 16[hwt 0]]: [./././././././././././././././.][B/././././././././././././././.]
+[n-62-12-7:1078912] MCW rank 2 bound to socket 0[core 1[hwt 0]]: [./B/./././././././././././././.][./././././././././././././././.]
+[n-62-12-7:1078912] MCW rank 3 bound to socket 1[core 17[hwt 0]]: [./././././././././././././././.][./B/./././././././././././././.]
+[n-62-12-7:1078912] MCW rank 4 bound to socket 0[core 2[hwt 0]]: [././B/././././././././././././.][./././././././././././././././.]
+PLACEMENT rank host coords start n_local cores
+PLACEMENT    0 n-62-12-7 (0, 0, 0) (0, 0, 0) (320, 480, 480) 0
+PLACEMENT    1 n-62-12-7 (0, 0, 1) (0, 0, 480) (320, 480, 480) 16
+PLACEMENT    2 n-62-12-7 (0, 1, 0) (0, 480, 0) (320, 480, 480) 1
+PLACEMENT    3 n-62-12-7 (0, 1, 1) (0, 480, 480) (320, 480, 480) 17
+PLACEMENT    4 n-62-12-7 (1, 0, 0) (320, 0, 0) (320, 480, 480) 2
+PLACEMENT    5 n-62-12-7 (1, 0, 1) (320, 0, 480) (320, 480, 480) 18
+PLACEMENT    6 n-62-12-7 (1, 1, 0) (320, 480, 0) (320, 480, 480) 3
+PLACEMENT    7 n-62-12-7 (1, 1, 1) (320, 480, 480) (320, 480, 480) 19
+PLACEMENT    8 n-62-12-7 (2, 0, 0) (640, 0, 0) (320, 480, 480) 4
+PLACEMENT    9 n-62-12-7 (2, 0, 1) (640, 0, 480) (320, 480, 480) 20
+PLACEMENT   10 n-62-12-7 (2, 1, 0) (640, 480, 0) (320, 480, 480) 5
+PLACEMENT   11 n-62-12-7 (2, 1, 1) (640, 480, 480) (320, 480, 480) 21
+
+P = 12, dims = 3x2x2, nodes = 1
+N = 960, sweeps = 14
+Elapsed time: 20.066 s
+  exchange: 0.473 s, compute: 19.920 s
+Performance: 617.3 Mlup/s
+Max error vs exact solution: 9.997e-01
+CSV_HEADER,label,jobid,P,dx,dy,dz,nodes,N,sweeps,warmup,tol,elapsed_s,exchange_s,compute_s,mlups,max_points_per_rank,max_error
+CSV,exp1a:spread:r1,30349620,12,3,2,2,1,960,14,3,0.0,20.065672,0.472882,19.920375,617.288,73728000,9.996968e-01

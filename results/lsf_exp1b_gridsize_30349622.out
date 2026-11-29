@@ -1,0 +1,116 @@
+Results go to /zhome/c3/1/167609/02616-project2/results/exp1b_gridsize_30349622
+07:59:44 exp1b:spread:r1  P=1 map=socket dims=auto N=16 sweeps=50000
+07:59:48 exp1b:spread:r1  P=32 map=socket dims=auto N=16 sweeps=50000
+07:59:52 exp1b:spread:r1  P=1 map=socket dims=auto N=32 sweeps=50000
+08:00:17 exp1b:spread:r1  P=32 map=socket dims=auto N=32 sweeps=50000
+08:00:22 exp1b:spread:r1  P=1 map=socket dims=auto N=64 sweeps=47574
+08:02:03 exp1b:spread:r1  P=32 map=socket dims=auto N=64 sweeps=47574
+08:02:10 exp1b:spread:r1  P=1 map=socket dims=auto N=128 sweeps=5947
+08:04:48 exp1b:spread:r1  P=32 map=socket dims=auto N=128 sweeps=5947
+08:04:55 exp1b:spread:r1  P=1 map=socket dims=auto N=256 sweeps=743
+08:08:27 exp1b:spread:r1  P=32 map=socket dims=auto N=256 sweeps=743
+08:08:42 exp1b:spread:r1  P=1 map=socket dims=auto N=512 sweeps=93
+08:12:22 exp1b:spread:r1  P=32 map=socket dims=auto N=512 sweeps=93
+08:12:38 exp1b:spread:r1  P=1 map=socket dims=auto N=768 sweeps=28
+08:16:43 exp1b:spread:r1  P=32 map=socket dims=auto N=768 sweeps=28
+08:17:01 exp1b:spread:r1  P=1 map=socket dims=auto N=1024 sweeps=12
+08:21:50 exp1b:spread:r1  P=32 map=socket dims=auto N=1024 sweeps=12
+08:22:11 exp1b:spread:r2  P=1 map=socket dims=auto N=16 sweeps=50000
+08:22:15 exp1b:spread:r2  P=32 map=socket dims=auto N=16 sweeps=50000
+08:22:19 exp1b:spread:r2  P=1 map=socket dims=auto N=32 sweeps=50000
+08:22:44 exp1b:spread:r2  P=32 map=socket dims=auto N=32 sweeps=50000
+08:22:48 exp1b:spread:r2  P=1 map=socket dims=auto N=64 sweeps=47574
+08:24:30 exp1b:spread:r2  P=32 map=socket dims=auto N=64 sweeps=47574
+08:24:37 exp1b:spread:r2  P=1 map=socket dims=auto N=128 sweeps=5947
+08:27:15 exp1b:spread:r2  P=32 map=socket dims=auto N=128 sweeps=5947
+08:27:22 exp1b:spread:r2  P=1 map=socket dims=auto N=256 sweeps=743
+08:30:53 exp1b:spread:r2  P=32 map=socket dims=auto N=256 sweeps=743
+08:31:07 exp1b:spread:r2  P=1 map=socket dims=auto N=512 sweeps=93
+08:34:47 exp1b:spread:r2  P=32 map=socket dims=auto N=512 sweeps=93
+08:35:03 exp1b:spread:r2  P=1 map=socket dims=auto N=768 sweeps=28
+08:39:07 exp1b:spread:r2  P=32 map=socket dims=auto N=768 sweeps=28
+08:39:26 exp1b:spread:r2  P=1 map=socket dims=auto N=1024 sweeps=12
+08:44:15 exp1b:spread:r2  P=32 map=socket dims=auto N=1024 sweeps=12
+08:44:36 exp1b:spread:r3  P=1 map=socket dims=auto N=16 sweeps=50000
+08:44:40 exp1b:spread:r3  P=32 map=socket dims=auto N=16 sweeps=50000
+08:44:44 exp1b:spread:r3  P=1 map=socket dims=auto N=32 sweeps=50000
+08:45:09 exp1b:spread:r3  P=32 map=socket dims=auto N=32 sweeps=50000
+08:45:13 exp1b:spread:r3  P=1 map=socket dims=auto N=64 sweeps=47574
+08:46:54 exp1b:spread:r3  P=32 map=socket dims=auto N=64 sweeps=47574
+08:47:01 exp1b:spread:r3  P=1 map=socket dims=auto N=128 sweeps=5947
+08:49:40 exp1b:spread:r3  P=32 map=socket dims=auto N=128 sweeps=5947
+08:49:47 exp1b:spread:r3  P=1 map=socket dims=auto N=256 sweeps=743
+08:53:19 exp1b:spread:r3  P=32 map=socket dims=auto N=256 sweeps=743
+08:53:33 exp1b:spread:r3  P=1 map=socket dims=auto N=512 sweeps=93
+08:57:20 exp1b:spread:r3  P=32 map=socket dims=auto N=512 sweeps=93
+08:57:36 exp1b:spread:r3  P=1 map=socket dims=auto N=768 sweeps=28
+09:01:46 exp1b:spread:r3  P=32 map=socket dims=auto N=768 sweeps=28
+09:02:05 exp1b:spread:r3  P=1 map=socket dims=auto N=1024 sweeps=12
+09:07:07 exp1b:spread:r3  P=32 map=socket dims=auto N=1024 sweeps=12
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30349622: <exp1b_gridsize> in cluster <dcc> Done
+
+Job <exp1b_gridsize> was submitted from host <hpclogin1> by user <s214422> in cluster <dcc> at Tue Nov 24 09:54:31 2026
+Job was executed on host(s) <32*n-62-12-7>, in queue <hpc>, as user <s214422> in cluster <dcc> at Thu Nov 26 07:59:41 2026
+</zhome/c3/1/167609> was used as the home directory.
+</zhome/c3/1/167609/02616-project2> was used as the working directory.
+Started at Thu Nov 26 07:59:41 2026
+Terminated at Thu Nov 26 09:07:28 2026
+Results reported at Thu Nov 26 09:07:28 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash
+#BSUB -J exp1b_gridsize
+#BSUB -q hpc
+#BSUB -n 32
+#BSUB -R "span[ptile=32]"
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -R "rusage[mem=10GB]"
+#BSUB -M 10GB
+#BSUB -W 4:00
+#BSUB -o results/lsf_exp1b_gridsize_%J.out
+#BSUB -e results/lsf_exp1b_gridsize_%J.err
+# Exp 1b - grid size (16 settings).
+#   P = 1 and 32 (cubes), N = 16, 32, 64, 128, 256, 512, 768, 1024, spread, 1 node.
+#   Sweeps: sweeps_for N (one-rank run ~200 s), capped at MAX_SWEEPS for N <= 64.
+cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
+job_init exp1b_gridsize 1 32
+
+for rep in $(seq 1 "$REPEATS"); do
+    for N in 16 32 64 128 256 512 768 1024; do
+        S=$(sweeps_for "$N")
+        run_case exp1b spread 1  "$MAP_SPREAD" auto "$N" "$S" "$rep"
+        run_case exp1b spread 32 "$MAP_SPREAD" auto "$N" "$S" "$rep"
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   12076.45 sec.
+    Max Memory :                                 39728 MB
+    Average Memory :                             12598.96 MB
+    Total Requested Memory :                     327680.00 MB
+    Delta Memory :                               287952.00 MB
+    Max Swap :                                   -
+    Max Processes :                              36
+    Max Threads :                                140
+    Run time :                                   4067 sec.
+    Turnaround time :                            169977 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <results/lsf_exp1b_gridsize_30349622.err> for stderr output of this job.
+

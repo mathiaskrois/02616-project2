@@ -1,0 +1,163 @@
+Results go to /zhome/c3/1/167609/02616-project2/results/two_nodes_30391935
+check_parallel P=64: rc=0, ALL OK
+18:11:44 base:2nodejob:r1  P=32 map=socket dims=auto N=960 sweeps=14
+18:12:06 exp1c:2nodes:r1  P=32 map=rankfile_16+16 dims=auto N=960 sweeps=14
+18:12:19 exp3strong:block:r1  P=64 map=core dims=auto N=960 sweeps=14
+18:12:31 exp2x:slabs:r1  P=64 map=core dims=64x1x1 N=384 sweeps=220
+18:12:40 exp2x:pencils:r1  P=64 map=core dims=8x8x1 N=384 sweeps=220
+18:12:49 exp2x:cubes:r1  P=64 map=core dims=4x4x4 N=384 sweeps=220
+18:12:58 exp2x:slabs_rr:r1  P=64 map=node dims=64x1x1 N=384 sweeps=220
+18:13:08 exp2x:pencils_rr:r1  P=64 map=node dims=8x8x1 N=384 sweeps=220
+18:13:17 exp2x:cubes_rr:r1  P=64 map=node dims=4x4x4 N=384 sweeps=220
+18:13:26 diag96:slabs_block:r1  P=32 map=core dims=32x1x1 N=64 sweeps=47574
+18:13:33 diag96:cubes_block:r1  P=32 map=core dims=4x4x2 N=64 sweeps=47574
+18:13:41 diag96:slabs_spread:r1  P=32 map=socket dims=32x1x1 N=64 sweeps=47574
+18:13:49 diag96:cubes_spread:r1  P=32 map=socket dims=4x4x2 N=64 sweeps=47574
+18:13:56 diag96:slabs_block:r1  P=32 map=core dims=32x1x1 N=96 sweeps=14096
+18:14:02 diag96:cubes_block:r1  P=32 map=core dims=4x4x2 N=96 sweeps=14096
+18:14:17 diag96:slabs_spread:r1  P=32 map=socket dims=32x1x1 N=96 sweeps=14096
+18:14:23 diag96:cubes_spread:r1  P=32 map=socket dims=4x4x2 N=96 sweeps=14096
+18:14:37 diag96:slabs_block:r1  P=32 map=core dims=32x1x1 N=128 sweeps=5947
+18:14:45 diag96:cubes_block:r1  P=32 map=core dims=4x4x2 N=128 sweeps=5947
+18:14:52 diag96:slabs_spread:r1  P=32 map=socket dims=32x1x1 N=128 sweeps=5947
+18:15:00 diag96:cubes_spread:r1  P=32 map=socket dims=4x4x2 N=128 sweeps=5947
+18:15:08 exp3weak:block:r1  P=64 map=core dims=auto N=960 sweeps=902
+18:23:42 base:2nodejob:r2  P=32 map=socket dims=auto N=960 sweeps=14
+18:24:04 exp1c:2nodes:r2  P=32 map=rankfile_16+16 dims=auto N=960 sweeps=14
+18:24:17 exp3strong:block:r2  P=64 map=core dims=auto N=960 sweeps=14
+18:24:29 exp2x:slabs:r2  P=64 map=core dims=64x1x1 N=384 sweeps=220
+18:24:39 exp2x:pencils:r2  P=64 map=core dims=8x8x1 N=384 sweeps=220
+18:24:48 exp2x:cubes:r2  P=64 map=core dims=4x4x4 N=384 sweeps=220
+18:24:57 exp2x:slabs_rr:r2  P=64 map=node dims=64x1x1 N=384 sweeps=220
+18:25:06 exp2x:pencils_rr:r2  P=64 map=node dims=8x8x1 N=384 sweeps=220
+18:25:15 exp2x:cubes_rr:r2  P=64 map=node dims=4x4x4 N=384 sweeps=220
+18:25:24 diag96:slabs_block:r2  P=32 map=core dims=32x1x1 N=64 sweeps=47574
+18:25:31 diag96:cubes_block:r2  P=32 map=core dims=4x4x2 N=64 sweeps=47574
+18:25:39 diag96:slabs_spread:r2  P=32 map=socket dims=32x1x1 N=64 sweeps=47574
+18:25:47 diag96:cubes_spread:r2  P=32 map=socket dims=4x4x2 N=64 sweeps=47574
+18:25:54 diag96:slabs_block:r2  P=32 map=core dims=32x1x1 N=96 sweeps=14096
+18:26:04 diag96:cubes_block:r2  P=32 map=core dims=4x4x2 N=96 sweeps=14096
+18:26:18 diag96:slabs_spread:r2  P=32 map=socket dims=32x1x1 N=96 sweeps=14096
+18:26:28 diag96:cubes_spread:r2  P=32 map=socket dims=4x4x2 N=96 sweeps=14096
+18:26:42 diag96:slabs_block:r2  P=32 map=core dims=32x1x1 N=128 sweeps=5947
+18:26:50 diag96:cubes_block:r2  P=32 map=core dims=4x4x2 N=128 sweeps=5947
+18:26:57 diag96:slabs_spread:r2  P=32 map=socket dims=32x1x1 N=128 sweeps=5947
+18:27:05 diag96:cubes_spread:r2  P=32 map=socket dims=4x4x2 N=128 sweeps=5947
+18:27:12 exp3weak:block:r2  P=64 map=core dims=auto N=960 sweeps=902
+18:35:30 base:2nodejob:r3  P=32 map=socket dims=auto N=960 sweeps=14
+18:35:52 exp1c:2nodes:r3  P=32 map=rankfile_16+16 dims=auto N=960 sweeps=14
+18:36:05 exp3strong:block:r3  P=64 map=core dims=auto N=960 sweeps=14
+18:36:17 exp2x:slabs:r3  P=64 map=core dims=64x1x1 N=384 sweeps=220
+18:36:26 exp2x:pencils:r3  P=64 map=core dims=8x8x1 N=384 sweeps=220
+18:36:35 exp2x:cubes:r3  P=64 map=core dims=4x4x4 N=384 sweeps=220
+18:36:44 exp2x:slabs_rr:r3  P=64 map=node dims=64x1x1 N=384 sweeps=220
+18:36:54 exp2x:pencils_rr:r3  P=64 map=node dims=8x8x1 N=384 sweeps=220
+18:37:03 exp2x:cubes_rr:r3  P=64 map=node dims=4x4x4 N=384 sweeps=220
+18:37:12 diag96:slabs_block:r3  P=32 map=core dims=32x1x1 N=64 sweeps=47574
+18:37:19 diag96:cubes_block:r3  P=32 map=core dims=4x4x2 N=64 sweeps=47574
+18:37:26 diag96:slabs_spread:r3  P=32 map=socket dims=32x1x1 N=64 sweeps=47574
+18:37:35 diag96:cubes_spread:r3  P=32 map=socket dims=4x4x2 N=64 sweeps=47574
+18:37:42 diag96:slabs_block:r3  P=32 map=core dims=32x1x1 N=96 sweeps=14096
+18:37:49 diag96:cubes_block:r3  P=32 map=core dims=4x4x2 N=96 sweeps=14096
+18:38:03 diag96:slabs_spread:r3  P=32 map=socket dims=32x1x1 N=96 sweeps=14096
+18:38:09 diag96:cubes_spread:r3  P=32 map=socket dims=4x4x2 N=96 sweeps=14096
+18:38:23 diag96:slabs_block:r3  P=32 map=core dims=32x1x1 N=128 sweeps=5947
+18:38:31 diag96:cubes_block:r3  P=32 map=core dims=4x4x2 N=128 sweeps=5947
+18:38:38 diag96:slabs_spread:r3  P=32 map=socket dims=32x1x1 N=128 sweeps=5947
+18:38:46 diag96:cubes_spread:r3  P=32 map=socket dims=4x4x2 N=128 sweeps=5947
+18:38:57 exp3weak:block:r3  P=64 map=core dims=auto N=960 sweeps=902
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30391935: <two_nodes> in cluster <dcc> Done
+
+Job <two_nodes> was submitted from host <hpclogin1> by user <s214422> in cluster <dcc> at Thu Nov 26 14:22:46 2026
+Job was executed on host(s) <32*n-62-11-63>, in queue <hpc>, as user <s214422> in cluster <dcc> at Fri Nov 27 18:11:28 2026
+                            <32*n-62-11-66>
+</zhome/c3/1/167609> was used as the home directory.
+</zhome/c3/1/167609/02616-project2> was used as the working directory.
+Started at Fri Nov 27 18:11:28 2026
+Terminated at Fri Nov 27 18:47:26 2026
+Results reported at Fri Nov 27 18:47:26 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash
+#BSUB -J two_nodes
+#BSUB -q hpc
+#BSUB -n 64
+#BSUB -R "span[ptile=32]"
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -R "rusage[mem=10GB]"
+#BSUB -M 10GB
+#BSUB -W 1:30
+#BSUB -o results/lsf_two_nodes_%J.out
+#BSUB -e results/lsf_two_nodes_%J.err
+# the 2 node part of the multi node runs (split from three_nodes, 2 nodes are easier to get).
+# ~45 min, -W kept short so backfill can start it
+# - check_parallel P = 64
+# - exp 1c: 32 ranks on 2 nodes (16+16, rankfile) + the same 32 ranks on 1 node in this job (base)
+# - exp 3 strong P = 64 and weak P = 64 (N = 960)
+# extra (not in the report table):
+# - base: P = 32 on 1 node, so 1c and strong scaling compare nodes of the same job
+# - exp2x: exp 2 at P = 64, N = 384, block + round robin. network test for H2 in case
+#   three_nodes never gets nodes
+# - diag96: slabs vs cubes at N = 64, 96, 128 with block and spread on 1 node, to check the
+#   odd exp 2 result at N = 96 (slabs 2.5x faster than cubes)
+cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
+job_init two_nodes 2 32
+
+run_check 64 "$MAP_BLOCK"
+
+S960=$(sweeps_for 960)
+W=$(sweeps_for 240)
+S384=$(sweeps_for 384)
+for rep in $(seq 1 "$REPEATS"); do
+    run_case base  2nodejob 32 "$MAP_SPREAD"     auto 960 "$S960" "$rep"
+    run_case exp1c 2nodes   32 "$MAP_1C_2NODES" auto 960 "$S960" "$rep"
+
+    run_case exp3strong block 64 "$MAP_BLOCK" auto 960 "$S960" "$rep"
+
+    run_case exp2x slabs      64 "$MAP_BLOCK" 64x1x1 384 "$S384" "$rep"
+    run_case exp2x pencils    64 "$MAP_BLOCK" 8x8x1  384 "$S384" "$rep"
+    run_case exp2x cubes      64 "$MAP_BLOCK" 4x4x4  384 "$S384" "$rep"
+    run_case exp2x slabs_rr   64 "$MAP_RR"    64x1x1 384 "$S384" "$rep"
+    run_case exp2x pencils_rr 64 "$MAP_RR"    8x8x1  384 "$S384" "$rep"
+    run_case exp2x cubes_rr   64 "$MAP_RR"    4x4x4  384 "$S384" "$rep"
+
+    for N in 64 96 128; do
+        S=$(sweeps_for "$N")
+        run_case diag96 slabs_block  32 "$MAP_BLOCK"  32x1x1 "$N" "$S" "$rep"
+        run_case diag96 cubes_block  32 "$MAP_BLOCK"  4x4x2  "$N" "$S" "$rep"
+        run_case diag96 slabs_spread 32 "$MAP_SPREAD" 32x1x1 "$N" "$S" "$rep"
+        run_case diag96 cubes_spread 32 "$MAP_SPREAD" 4x4x2  "$N" "$S" "$rep"
+    done
+
+(... more ...)
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   120488.00 sec.
+    Max Memory :                                 39933 MB
+    Average Memory :                             23876.35 MB
+    Total Requested Memory :                     655360.00 MB
+    Delta Memory :                               615427.00 MB
+    Max Swap :                                   -
+    Max Processes :                              69
+    Max Threads :                                275
+    Run time :                                   2158 sec.
+    Turnaround time :                            102280 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <results/lsf_two_nodes_30391935.err> for stderr output of this job.
+

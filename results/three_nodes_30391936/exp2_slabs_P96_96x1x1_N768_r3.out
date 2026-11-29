@@ -1,0 +1,245 @@
+# Fri Nov 27 22:20:29 CET 2026  exp2:slabs:r3
+# mpirun -n 96 --map-by core --bind-to core --report-bindings -x PATH -x LD_LIBRARY_PATH -x OMP_NUM_THREADS -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS /appl9/python/3.11.4/bin/python3 /zhome/c3/1/167609/02616-project2/Poisson_parallel.py --N 768 --max_iter 28 --tol 0 --warmup 3 --label exp2:slabs:r3 --dims 96 1 1
+# lscpu: Architecture:                            x86_64
+# lscpu: CPU op-mode(s):                          32-bit, 64-bit
+# lscpu: Address sizes:                           46 bits physical, 48 bits virtual
+# lscpu: Byte Order:                              Little Endian
+# lscpu: CPU(s):                                  32
+# lscpu: On-line CPU(s) list:                     0-31
+# lscpu: Vendor ID:                               GenuineIntel
+# lscpu: Model name:                              Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz
+# lscpu: CPU family:                              6
+# lscpu: Model:                                   85
+# lscpu: Thread(s) per core:                      1
+# lscpu: Core(s) per socket:                      16
+# lscpu: Socket(s):                               2
+# lscpu: Stepping:                                7
+# lscpu: BogoMIPS:                                5800.00
+# lscpu: Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cdp_l3 invpcid_single intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm arat pln pts hwp_epp pku ospke avx512_vnni md_clear flush_l1d arch_capabilities
+# lscpu: Virtualization:                          VT-x
+# lscpu: L1d cache:                               1 MiB (32 instances)
+# lscpu: L1i cache:                               1 MiB (32 instances)
+# lscpu: L2 cache:                                32 MiB (32 instances)
+# lscpu: L3 cache:                                44 MiB (2 instances)
+# lscpu: NUMA node(s):                            2
+# lscpu: NUMA node0 CPU(s):                       0-15
+# lscpu: NUMA node1 CPU(s):                       16-31
+# lscpu: Vulnerability Gather data sampling:      Mitigation; Microcode
+# lscpu: Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+# lscpu: Vulnerability Itlb multihit:             Processor vulnerable
+# lscpu: Vulnerability L1tf:                      Not affected
+# lscpu: Vulnerability Mds:                       Not affected
+# lscpu: Vulnerability Meltdown:                  Not affected
+# lscpu: Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT disabled
+# lscpu: Vulnerability Reg file data sampling:    Not affected
+# lscpu: Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
+# lscpu: Vulnerability Spec rstack overflow:      Not affected
+# lscpu: Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+# lscpu: Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+# lscpu: Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
+# lscpu: Vulnerability Srbds:                     Not affected
+# lscpu: Vulnerability Tsa:                       Not affected
+# lscpu: Vulnerability Tsx async abort:           Mitigation; TSX disabled
+# lscpu: Vulnerability Vmscape:                   Vulnerable
+[n-62-11-62:615118] MCW rank 13 bound to socket 0[core 13[hwt 0]]: [./././././././././././././B/./.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 14 bound to socket 0[core 14[hwt 0]]: [././././././././././././././B/.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 15 bound to socket 0[core 15[hwt 0]]: [./././././././././././././././B][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 16 bound to socket 1[core 16[hwt 0]]: [./././././././././././././././.][B/././././././././././././././.]
+[n-62-11-62:615118] MCW rank 17 bound to socket 1[core 17[hwt 0]]: [./././././././././././././././.][./B/./././././././././././././.]
+[n-62-11-62:615118] MCW rank 18 bound to socket 1[core 18[hwt 0]]: [./././././././././././././././.][././B/././././././././././././.]
+[n-62-11-62:615118] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././././././././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./././././././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/././././././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B/./././././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 4 bound to socket 0[core 4[hwt 0]]: [././././B/././././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 5 bound to socket 0[core 5[hwt 0]]: [./././././B/./././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 6 bound to socket 0[core 6[hwt 0]]: [././././././B/././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 7 bound to socket 0[core 7[hwt 0]]: [./././././././B/./././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 8 bound to socket 0[core 8[hwt 0]]: [././././././././B/././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 9 bound to socket 0[core 9[hwt 0]]: [./././././././././B/./././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 10 bound to socket 0[core 10[hwt 0]]: [././././././././././B/././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 11 bound to socket 0[core 11[hwt 0]]: [./././././././././././B/./././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 12 bound to socket 0[core 12[hwt 0]]: [././././././././././././B/././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 19 bound to socket 1[core 19[hwt 0]]: [./././././././././././././././.][./././B/./././././././././././.]
+[n-62-11-62:615118] MCW rank 20 bound to socket 1[core 20[hwt 0]]: [./././././././././././././././.][././././B/././././././././././.]
+[n-62-11-62:615118] MCW rank 21 bound to socket 1[core 21[hwt 0]]: [./././././././././././././././.][./././././B/./././././././././.]
+[n-62-11-62:615118] MCW rank 23 bound to socket 1[core 23[hwt 0]]: [./././././././././././././././.][./././././././B/./././././././.]
+[n-62-11-62:615118] MCW rank 22 bound to socket 1[core 22[hwt 0]]: [./././././././././././././././.][././././././B/././././././././.]
+[n-62-11-62:615118] MCW rank 24 bound to socket 1[core 24[hwt 0]]: [./././././././././././././././.][././././././././B/././././././.]
+[n-62-11-62:615118] MCW rank 25 bound to socket 1[core 25[hwt 0]]: [./././././././././././././././.][./././././././././B/./././././.]
+[n-62-11-62:615118] MCW rank 27 bound to socket 1[core 27[hwt 0]]: [./././././././././././././././.][./././././././././././B/./././.]
+[n-62-11-62:615118] MCW rank 26 bound to socket 1[core 26[hwt 0]]: [./././././././././././././././.][././././././././././B/././././.]
+[n-62-11-62:615118] MCW rank 28 bound to socket 1[core 28[hwt 0]]: [./././././././././././././././.][././././././././././././B/././.]
+[n-62-11-62:615118] MCW rank 29 bound to socket 1[core 29[hwt 0]]: [./././././././././././././././.][./././././././././././././B/./.]
+[n-62-11-63:2878022] MCW rank 32 bound to socket 0[core 0[hwt 0]]: [B/././././././././././././././.][./././././././././././././././.]
+[n-62-11-62:615118] MCW rank 31 bound to socket 1[core 31[hwt 0]]: [./././././././././././././././.][./././././././././././././././B]
+[n-62-11-63:2878022] MCW rank 33 bound to socket 0[core 1[hwt 0]]: [./B/./././././././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 34 bound to socket 0[core 2[hwt 0]]: [././B/././././././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 35 bound to socket 0[core 3[hwt 0]]: [./././B/./././././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 36 bound to socket 0[core 4[hwt 0]]: [././././B/././././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 37 bound to socket 0[core 5[hwt 0]]: [./././././B/./././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 38 bound to socket 0[core 6[hwt 0]]: [././././././B/././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 39 bound to socket 0[core 7[hwt 0]]: [./././././././B/./././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 40 bound to socket 0[core 8[hwt 0]]: [././././././././B/././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 41 bound to socket 0[core 9[hwt 0]]: [./././././././././B/./././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 42 bound to socket 0[core 10[hwt 0]]: [././././././././././B/././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 43 bound to socket 0[core 11[hwt 0]]: [./././././././././././B/./././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 44 bound to socket 0[core 12[hwt 0]]: [././././././././././././B/././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 45 bound to socket 0[core 13[hwt 0]]: [./././././././././././././B/./.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 46 bound to socket 0[core 14[hwt 0]]: [././././././././././././././B/.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 47 bound to socket 0[core 15[hwt 0]]: [./././././././././././././././B][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 48 bound to socket 1[core 16[hwt 0]]: [./././././././././././././././.][B/././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 49 bound to socket 1[core 17[hwt 0]]: [./././././././././././././././.][./B/./././././././././././././.]
+[n-62-11-63:2878022] MCW rank 50 bound to socket 1[core 18[hwt 0]]: [./././././././././././././././.][././B/././././././././././././.]
+[n-62-11-62:615118] MCW rank 30 bound to socket 1[core 30[hwt 0]]: [./././././././././././././././.][././././././././././././././B/.]
+[n-62-11-63:2878022] MCW rank 51 bound to socket 1[core 19[hwt 0]]: [./././././././././././././././.][./././B/./././././././././././.]
+[n-62-11-63:2878022] MCW rank 52 bound to socket 1[core 20[hwt 0]]: [./././././././././././././././.][././././B/././././././././././.]
+[n-62-11-63:2878022] MCW rank 55 bound to socket 1[core 23[hwt 0]]: [./././././././././././././././.][./././././././B/./././././././.]
+[n-62-11-63:2878022] MCW rank 56 bound to socket 1[core 24[hwt 0]]: [./././././././././././././././.][././././././././B/././././././.]
+[n-62-11-63:2878022] MCW rank 53 bound to socket 1[core 21[hwt 0]]: [./././././././././././././././.][./././././B/./././././././././.]
+[n-62-11-63:2878022] MCW rank 54 bound to socket 1[core 22[hwt 0]]: [./././././././././././././././.][././././././B/././././././././.]
+[n-62-11-63:2878022] MCW rank 59 bound to socket 1[core 27[hwt 0]]: [./././././././././././././././.][./././././././././././B/./././.]
+[n-62-11-63:2878022] MCW rank 60 bound to socket 1[core 28[hwt 0]]: [./././././././././././././././.][././././././././././././B/././.]
+[n-62-11-63:2878022] MCW rank 57 bound to socket 1[core 25[hwt 0]]: [./././././././././././././././.][./././././././././B/./././././.]
+[n-62-11-63:2878022] MCW rank 63 bound to socket 1[core 31[hwt 0]]: [./././././././././././././././.][./././././././././././././././B]
+[n-62-11-63:2878022] MCW rank 58 bound to socket 1[core 26[hwt 0]]: [./././././././././././././././.][././././././././././B/././././.]
+[n-62-11-66:4160015] MCW rank 82 bound to socket 1[core 18[hwt 0]]: [./././././././././././././././.][././B/././././././././././././.]
+[n-62-11-63:2878022] MCW rank 61 bound to socket 1[core 29[hwt 0]]: [./././././././././././././././.][./././././././././././././B/./.]
+[n-62-11-66:4160015] MCW rank 83 bound to socket 1[core 19[hwt 0]]: [./././././././././././././././.][./././B/./././././././././././.]
+[n-62-11-66:4160015] MCW rank 85 bound to socket 1[core 21[hwt 0]]: [./././././././././././././././.][./././././B/./././././././././.]
+[n-62-11-66:4160015] MCW rank 86 bound to socket 1[core 22[hwt 0]]: [./././././././././././././././.][././././././B/././././././././.]
+[n-62-11-66:4160015] MCW rank 87 bound to socket 1[core 23[hwt 0]]: [./././././././././././././././.][./././././././B/./././././././.]
+[n-62-11-66:4160015] MCW rank 64 bound to socket 0[core 0[hwt 0]]: [B/././././././././././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 65 bound to socket 0[core 1[hwt 0]]: [./B/./././././././././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 66 bound to socket 0[core 2[hwt 0]]: [././B/././././././././././././.][./././././././././././././././.]
+[n-62-11-63:2878022] MCW rank 62 bound to socket 1[core 30[hwt 0]]: [./././././././././././././././.][././././././././././././././B/.]
+[n-62-11-66:4160015] MCW rank 67 bound to socket 0[core 3[hwt 0]]: [./././B/./././././././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 68 bound to socket 0[core 4[hwt 0]]: [././././B/././././././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 69 bound to socket 0[core 5[hwt 0]]: [./././././B/./././././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 70 bound to socket 0[core 6[hwt 0]]: [././././././B/././././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 71 bound to socket 0[core 7[hwt 0]]: [./././././././B/./././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 72 bound to socket 0[core 8[hwt 0]]: [././././././././B/././././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 73 bound to socket 0[core 9[hwt 0]]: [./././././././././B/./././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 74 bound to socket 0[core 10[hwt 0]]: [././././././././././B/././././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 75 bound to socket 0[core 11[hwt 0]]: [./././././././././././B/./././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 76 bound to socket 0[core 12[hwt 0]]: [././././././././././././B/././.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 77 bound to socket 0[core 13[hwt 0]]: [./././././././././././././B/./.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 78 bound to socket 0[core 14[hwt 0]]: [././././././././././././././B/.][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 79 bound to socket 0[core 15[hwt 0]]: [./././././././././././././././B][./././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 80 bound to socket 1[core 16[hwt 0]]: [./././././././././././././././.][B/././././././././././././././.]
+[n-62-11-66:4160015] MCW rank 81 bound to socket 1[core 17[hwt 0]]: [./././././././././././././././.][./B/./././././././././././././.]
+[n-62-11-66:4160015] MCW rank 84 bound to socket 1[core 20[hwt 0]]: [./././././././././././././././.][././././B/././././././././././.]
+[n-62-11-66:4160015] MCW rank 90 bound to socket 1[core 26[hwt 0]]: [./././././././././././././././.][././././././././././B/././././.]
+[n-62-11-66:4160015] MCW rank 88 bound to socket 1[core 24[hwt 0]]: [./././././././././././././././.][././././././././B/././././././.]
+[n-62-11-66:4160015] MCW rank 91 bound to socket 1[core 27[hwt 0]]: [./././././././././././././././.][./././././././././././B/./././.]
+[n-62-11-66:4160015] MCW rank 89 bound to socket 1[core 25[hwt 0]]: [./././././././././././././././.][./././././././././B/./././././.]
+[n-62-11-66:4160015] MCW rank 94 bound to socket 1[core 30[hwt 0]]: [./././././././././././././././.][././././././././././././././B/.]
+[n-62-11-66:4160015] MCW rank 92 bound to socket 1[core 28[hwt 0]]: [./././././././././././././././.][././././././././././././B/././.]
+[n-62-11-66:4160015] MCW rank 95 bound to socket 1[core 31[hwt 0]]: [./././././././././././././././.][./././././././././././././././B]
+[n-62-11-66:4160015] MCW rank 93 bound to socket 1[core 29[hwt 0]]: [./././././././././././././././.][./././././././././././././B/./.]
+PLACEMENT rank host coords start n_local cores
+PLACEMENT    0 n-62-11-62 (0, 0, 0) (0, 0, 0) (8, 768, 768) 0
+PLACEMENT    1 n-62-11-62 (1, 0, 0) (8, 0, 0) (8, 768, 768) 1
+PLACEMENT    2 n-62-11-62 (2, 0, 0) (16, 0, 0) (8, 768, 768) 2
+PLACEMENT    3 n-62-11-62 (3, 0, 0) (24, 0, 0) (8, 768, 768) 3
+PLACEMENT    4 n-62-11-62 (4, 0, 0) (32, 0, 0) (8, 768, 768) 4
+PLACEMENT    5 n-62-11-62 (5, 0, 0) (40, 0, 0) (8, 768, 768) 5
+PLACEMENT    6 n-62-11-62 (6, 0, 0) (48, 0, 0) (8, 768, 768) 6
+PLACEMENT    7 n-62-11-62 (7, 0, 0) (56, 0, 0) (8, 768, 768) 7
+PLACEMENT    8 n-62-11-62 (8, 0, 0) (64, 0, 0) (8, 768, 768) 8
+PLACEMENT    9 n-62-11-62 (9, 0, 0) (72, 0, 0) (8, 768, 768) 9
+PLACEMENT   10 n-62-11-62 (10, 0, 0) (80, 0, 0) (8, 768, 768) 10
+PLACEMENT   11 n-62-11-62 (11, 0, 0) (88, 0, 0) (8, 768, 768) 11
+PLACEMENT   12 n-62-11-62 (12, 0, 0) (96, 0, 0) (8, 768, 768) 12
+PLACEMENT   13 n-62-11-62 (13, 0, 0) (104, 0, 0) (8, 768, 768) 13
+PLACEMENT   14 n-62-11-62 (14, 0, 0) (112, 0, 0) (8, 768, 768) 14
+PLACEMENT   15 n-62-11-62 (15, 0, 0) (120, 0, 0) (8, 768, 768) 15
+PLACEMENT   16 n-62-11-62 (16, 0, 0) (128, 0, 0) (8, 768, 768) 16
+PLACEMENT   17 n-62-11-62 (17, 0, 0) (136, 0, 0) (8, 768, 768) 17
+PLACEMENT   18 n-62-11-62 (18, 0, 0) (144, 0, 0) (8, 768, 768) 18
+PLACEMENT   19 n-62-11-62 (19, 0, 0) (152, 0, 0) (8, 768, 768) 19
+PLACEMENT   20 n-62-11-62 (20, 0, 0) (160, 0, 0) (8, 768, 768) 20
+PLACEMENT   21 n-62-11-62 (21, 0, 0) (168, 0, 0) (8, 768, 768) 21
+PLACEMENT   22 n-62-11-62 (22, 0, 0) (176, 0, 0) (8, 768, 768) 22
+PLACEMENT   23 n-62-11-62 (23, 0, 0) (184, 0, 0) (8, 768, 768) 23
+PLACEMENT   24 n-62-11-62 (24, 0, 0) (192, 0, 0) (8, 768, 768) 24
+PLACEMENT   25 n-62-11-62 (25, 0, 0) (200, 0, 0) (8, 768, 768) 25
+PLACEMENT   26 n-62-11-62 (26, 0, 0) (208, 0, 0) (8, 768, 768) 26
+PLACEMENT   27 n-62-11-62 (27, 0, 0) (216, 0, 0) (8, 768, 768) 27
+PLACEMENT   28 n-62-11-62 (28, 0, 0) (224, 0, 0) (8, 768, 768) 28
+PLACEMENT   29 n-62-11-62 (29, 0, 0) (232, 0, 0) (8, 768, 768) 29
+PLACEMENT   30 n-62-11-62 (30, 0, 0) (240, 0, 0) (8, 768, 768) 30
+PLACEMENT   31 n-62-11-62 (31, 0, 0) (248, 0, 0) (8, 768, 768) 31
+PLACEMENT   32 n-62-11-63 (32, 0, 0) (256, 0, 0) (8, 768, 768) 0
+PLACEMENT   33 n-62-11-63 (33, 0, 0) (264, 0, 0) (8, 768, 768) 1
+PLACEMENT   34 n-62-11-63 (34, 0, 0) (272, 0, 0) (8, 768, 768) 2
+PLACEMENT   35 n-62-11-63 (35, 0, 0) (280, 0, 0) (8, 768, 768) 3
+PLACEMENT   36 n-62-11-63 (36, 0, 0) (288, 0, 0) (8, 768, 768) 4
+PLACEMENT   37 n-62-11-63 (37, 0, 0) (296, 0, 0) (8, 768, 768) 5
+PLACEMENT   38 n-62-11-63 (38, 0, 0) (304, 0, 0) (8, 768, 768) 6
+PLACEMENT   39 n-62-11-63 (39, 0, 0) (312, 0, 0) (8, 768, 768) 7
+PLACEMENT   40 n-62-11-63 (40, 0, 0) (320, 0, 0) (8, 768, 768) 8
+PLACEMENT   41 n-62-11-63 (41, 0, 0) (328, 0, 0) (8, 768, 768) 9
+PLACEMENT   42 n-62-11-63 (42, 0, 0) (336, 0, 0) (8, 768, 768) 10
+PLACEMENT   43 n-62-11-63 (43, 0, 0) (344, 0, 0) (8, 768, 768) 11
+PLACEMENT   44 n-62-11-63 (44, 0, 0) (352, 0, 0) (8, 768, 768) 12
+PLACEMENT   45 n-62-11-63 (45, 0, 0) (360, 0, 0) (8, 768, 768) 13
+PLACEMENT   46 n-62-11-63 (46, 0, 0) (368, 0, 0) (8, 768, 768) 14
+PLACEMENT   47 n-62-11-63 (47, 0, 0) (376, 0, 0) (8, 768, 768) 15
+PLACEMENT   48 n-62-11-63 (48, 0, 0) (384, 0, 0) (8, 768, 768) 16
+PLACEMENT   49 n-62-11-63 (49, 0, 0) (392, 0, 0) (8, 768, 768) 17
+PLACEMENT   50 n-62-11-63 (50, 0, 0) (400, 0, 0) (8, 768, 768) 18
+PLACEMENT   51 n-62-11-63 (51, 0, 0) (408, 0, 0) (8, 768, 768) 19
+PLACEMENT   52 n-62-11-63 (52, 0, 0) (416, 0, 0) (8, 768, 768) 20
+PLACEMENT   53 n-62-11-63 (53, 0, 0) (424, 0, 0) (8, 768, 768) 21
+PLACEMENT   54 n-62-11-63 (54, 0, 0) (432, 0, 0) (8, 768, 768) 22
+PLACEMENT   55 n-62-11-63 (55, 0, 0) (440, 0, 0) (8, 768, 768) 23
+PLACEMENT   56 n-62-11-63 (56, 0, 0) (448, 0, 0) (8, 768, 768) 24
+PLACEMENT   57 n-62-11-63 (57, 0, 0) (456, 0, 0) (8, 768, 768) 25
+PLACEMENT   58 n-62-11-63 (58, 0, 0) (464, 0, 0) (8, 768, 768) 26
+PLACEMENT   59 n-62-11-63 (59, 0, 0) (472, 0, 0) (8, 768, 768) 27
+PLACEMENT   60 n-62-11-63 (60, 0, 0) (480, 0, 0) (8, 768, 768) 28
+PLACEMENT   61 n-62-11-63 (61, 0, 0) (488, 0, 0) (8, 768, 768) 29
+PLACEMENT   62 n-62-11-63 (62, 0, 0) (496, 0, 0) (8, 768, 768) 30
+PLACEMENT   63 n-62-11-63 (63, 0, 0) (504, 0, 0) (8, 768, 768) 31
+PLACEMENT   64 n-62-11-66 (64, 0, 0) (512, 0, 0) (8, 768, 768) 0
+PLACEMENT   65 n-62-11-66 (65, 0, 0) (520, 0, 0) (8, 768, 768) 1
+PLACEMENT   66 n-62-11-66 (66, 0, 0) (528, 0, 0) (8, 768, 768) 2
+PLACEMENT   67 n-62-11-66 (67, 0, 0) (536, 0, 0) (8, 768, 768) 3
+PLACEMENT   68 n-62-11-66 (68, 0, 0) (544, 0, 0) (8, 768, 768) 4
+PLACEMENT   69 n-62-11-66 (69, 0, 0) (552, 0, 0) (8, 768, 768) 5
+PLACEMENT   70 n-62-11-66 (70, 0, 0) (560, 0, 0) (8, 768, 768) 6
+PLACEMENT   71 n-62-11-66 (71, 0, 0) (568, 0, 0) (8, 768, 768) 7
+PLACEMENT   72 n-62-11-66 (72, 0, 0) (576, 0, 0) (8, 768, 768) 8
+PLACEMENT   73 n-62-11-66 (73, 0, 0) (584, 0, 0) (8, 768, 768) 9
+PLACEMENT   74 n-62-11-66 (74, 0, 0) (592, 0, 0) (8, 768, 768) 10
+PLACEMENT   75 n-62-11-66 (75, 0, 0) (600, 0, 0) (8, 768, 768) 11
+PLACEMENT   76 n-62-11-66 (76, 0, 0) (608, 0, 0) (8, 768, 768) 12
+PLACEMENT   77 n-62-11-66 (77, 0, 0) (616, 0, 0) (8, 768, 768) 13
+PLACEMENT   78 n-62-11-66 (78, 0, 0) (624, 0, 0) (8, 768, 768) 14
+PLACEMENT   79 n-62-11-66 (79, 0, 0) (632, 0, 0) (8, 768, 768) 15
+PLACEMENT   80 n-62-11-66 (80, 0, 0) (640, 0, 0) (8, 768, 768) 16
+PLACEMENT   81 n-62-11-66 (81, 0, 0) (648, 0, 0) (8, 768, 768) 17
+PLACEMENT   82 n-62-11-66 (82, 0, 0) (656, 0, 0) (8, 768, 768) 18
+PLACEMENT   83 n-62-11-66 (83, 0, 0) (664, 0, 0) (8, 768, 768) 19
+PLACEMENT   84 n-62-11-66 (84, 0, 0) (672, 0, 0) (8, 768, 768) 20
+PLACEMENT   85 n-62-11-66 (85, 0, 0) (680, 0, 0) (8, 768, 768) 21
+PLACEMENT   86 n-62-11-66 (86, 0, 0) (688, 0, 0) (8, 768, 768) 22
+PLACEMENT   87 n-62-11-66 (87, 0, 0) (696, 0, 0) (8, 768, 768) 23
+PLACEMENT   88 n-62-11-66 (88, 0, 0) (704, 0, 0) (8, 768, 768) 24
+PLACEMENT   89 n-62-11-66 (89, 0, 0) (712, 0, 0) (8, 768, 768) 25
+PLACEMENT   90 n-62-11-66 (90, 0, 0) (720, 0, 0) (8, 768, 768) 26
+PLACEMENT   91 n-62-11-66 (91, 0, 0) (728, 0, 0) (8, 768, 768) 27
+PLACEMENT   92 n-62-11-66 (92, 0, 0) (736, 0, 0) (8, 768, 768) 28
+PLACEMENT   93 n-62-11-66 (93, 0, 0) (744, 0, 0) (8, 768, 768) 29
+PLACEMENT   94 n-62-11-66 (94, 0, 0) (752, 0, 0) (8, 768, 768) 30
+PLACEMENT   95 n-62-11-66 (95, 0, 0) (760, 0, 0) (8, 768, 768) 31
+
+P = 96, dims = 96x1x1, nodes = 3
+N = 768, sweeps = 28
+Elapsed time: 5.402 s
+  exchange: 0.537 s, compute: 5.236 s
+Performance: 2348.2 Mlup/s
+Max error vs exact solution: 9.991e-01
+CSV_HEADER,label,jobid,P,dx,dy,dz,nodes,N,sweeps,warmup,tol,elapsed_s,exchange_s,compute_s,mlups,max_points_per_rank,max_error
+CSV,exp2:slabs:r3,30391936,96,96,1,1,3,768,28,3,0.0,5.401505,0.537338,5.236146,2348.156,4718592,9.990595e-01

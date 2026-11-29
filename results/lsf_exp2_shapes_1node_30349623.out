@@ -1,0 +1,104 @@
+Results go to /zhome/c3/1/167609/02616-project2/results/exp2_shapes_1node_30349623
+10:35:37 exp2:slabs:r1  P=32 map=core dims=32x1x1 N=96 sweeps=14096
+10:35:43 exp2:pencils:r1  P=32 map=core dims=8x4x1 N=96 sweeps=14096
+10:35:56 exp2:cubes:r1  P=32 map=core dims=4x4x2 N=96 sweeps=14096
+10:36:10 exp2:slabs:r1  P=32 map=core dims=32x1x1 N=192 sweeps=1762
+10:36:25 exp2:pencils:r1  P=32 map=core dims=8x4x1 N=192 sweeps=1762
+10:36:38 exp2:cubes:r1  P=32 map=core dims=4x4x2 N=192 sweeps=1762
+10:36:51 exp2:slabs:r1  P=32 map=core dims=32x1x1 N=384 sweeps=220
+10:37:08 exp2:pencils:r1  P=32 map=core dims=8x4x1 N=384 sweeps=220
+10:37:24 exp2:cubes:r1  P=32 map=core dims=4x4x2 N=384 sweeps=220
+10:37:40 exp2:slabs:r1  P=32 map=core dims=32x1x1 N=768 sweeps=28
+10:38:00 exp2:pencils:r1  P=32 map=core dims=8x4x1 N=768 sweeps=28
+10:38:19 exp2:cubes:r1  P=32 map=core dims=4x4x2 N=768 sweeps=28
+10:38:39 exp2:slabs:r2  P=32 map=core dims=32x1x1 N=96 sweeps=14096
+10:38:48 exp2:pencils:r2  P=32 map=core dims=8x4x1 N=96 sweeps=14096
+10:39:01 exp2:cubes:r2  P=32 map=core dims=4x4x2 N=96 sweeps=14096
+10:39:15 exp2:slabs:r2  P=32 map=core dims=32x1x1 N=192 sweeps=1762
+10:39:29 exp2:pencils:r2  P=32 map=core dims=8x4x1 N=192 sweeps=1762
+10:39:42 exp2:cubes:r2  P=32 map=core dims=4x4x2 N=192 sweeps=1762
+10:39:55 exp2:slabs:r2  P=32 map=core dims=32x1x1 N=384 sweeps=220
+10:40:11 exp2:pencils:r2  P=32 map=core dims=8x4x1 N=384 sweeps=220
+10:40:27 exp2:cubes:r2  P=32 map=core dims=4x4x2 N=384 sweeps=220
+10:40:43 exp2:slabs:r2  P=32 map=core dims=32x1x1 N=768 sweeps=28
+10:41:02 exp2:pencils:r2  P=32 map=core dims=8x4x1 N=768 sweeps=28
+10:41:22 exp2:cubes:r2  P=32 map=core dims=4x4x2 N=768 sweeps=28
+10:41:41 exp2:slabs:r3  P=32 map=core dims=32x1x1 N=96 sweeps=14096
+10:41:48 exp2:pencils:r3  P=32 map=core dims=8x4x1 N=96 sweeps=14096
+10:42:00 exp2:cubes:r3  P=32 map=core dims=4x4x2 N=96 sweeps=14096
+10:42:14 exp2:slabs:r3  P=32 map=core dims=32x1x1 N=192 sweeps=1762
+10:42:28 exp2:pencils:r3  P=32 map=core dims=8x4x1 N=192 sweeps=1762
+10:42:41 exp2:cubes:r3  P=32 map=core dims=4x4x2 N=192 sweeps=1762
+10:42:54 exp2:slabs:r3  P=32 map=core dims=32x1x1 N=384 sweeps=220
+10:43:10 exp2:pencils:r3  P=32 map=core dims=8x4x1 N=384 sweeps=220
+10:43:26 exp2:cubes:r3  P=32 map=core dims=4x4x2 N=384 sweeps=220
+10:43:42 exp2:slabs:r3  P=32 map=core dims=32x1x1 N=768 sweeps=28
+10:44:01 exp2:pencils:r3  P=32 map=core dims=8x4x1 N=768 sweeps=28
+10:44:20 exp2:cubes:r3  P=32 map=core dims=4x4x2 N=768 sweeps=28
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30349623: <exp2_shapes_1node> in cluster <dcc> Done
+
+Job <exp2_shapes_1node> was submitted from host <hpclogin1> by user <s214422> in cluster <dcc> at Tue Nov 24 09:54:31 2026
+Job was executed on host(s) <32*n-62-11-66>, in queue <hpc>, as user <s214422> in cluster <dcc> at Thu Nov 26 10:35:31 2026
+</zhome/c3/1/167609> was used as the home directory.
+</zhome/c3/1/167609/02616-project2> was used as the working directory.
+Started at Thu Nov 26 10:35:31 2026
+Terminated at Thu Nov 26 10:44:39 2026
+Results reported at Thu Nov 26 10:44:39 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash
+#BSUB -J exp2_shapes_1node
+#BSUB -q hpc
+#BSUB -n 32
+#BSUB -R "span[ptile=32]"
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -R "rusage[mem=10GB]"
+#BSUB -M 10GB
+#BSUB -W 2:00
+#BSUB -o results/lsf_exp2_shapes_1node_%J.out
+#BSUB -e results/lsf_exp2_shapes_1node_%J.err
+# Exp 2 - block shape, P = 32 on 1 node, block placement (12 settings).
+#   slabs 32x1x1, pencils 8x4x1, cubes 4x4x2; N = 96, 192, 384, 768.
+cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
+job_init exp2_shapes_1node 1 32
+
+for rep in $(seq 1 "$REPEATS"); do
+    for N in 96 192 384 768; do
+        S=$(sweeps_for "$N")
+        run_case exp2 slabs   32 "$MAP_BLOCK" 32x1x1 "$N" "$S" "$rep"
+        run_case exp2 pencils 32 "$MAP_BLOCK" 8x4x1  "$N" "$S" "$rep"
+        run_case exp2 cubes   32 "$MAP_BLOCK" 4x4x2  "$N" "$S" "$rep"
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   16386.00 sec.
+    Max Memory :                                 17341 MB
+    Average Memory :                             5751.33 MB
+    Total Requested Memory :                     327680.00 MB
+    Delta Memory :                               310339.00 MB
+    Max Swap :                                   -
+    Max Processes :                              36
+    Max Threads :                                140
+    Run time :                                   548 sec.
+    Turnaround time :                            175808 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <results/lsf_exp2_shapes_1node_30349623.err> for stderr output of this job.
+

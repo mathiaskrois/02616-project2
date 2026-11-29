@@ -24,3 +24,6 @@ results_fbsmoke/
 hpc/calibration.env
 hpc/stream/stream.c
 hpc/stream/stream
+
+# raw run output (not LaTeX)
+!results/**/*.out

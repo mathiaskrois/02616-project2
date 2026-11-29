@@ -1,0 +1,96 @@
+Results go to /zhome/c3/1/167609/02616-project2/results/setup_30349584
+check_parallel P=32: ALL OK
+06:49:04 calib:single:r1  P=1 map=socket dims=auto N=960 sweeps=5
+06:51:20 calib:single:r2  P=1 map=socket dims=auto N=960 sweeps=5
+06:53:35 calib:single:r3  P=1 map=socket dims=auto N=960 sweeps=5
+Calibration: R1_MLUPS=62.356 Mlup/s (written to hpc/calibration.env)
+  sweeps_for 16 = 50000
+  sweeps_for 32 = 50000
+  sweeps_for 64 = 47574
+  sweeps_for 128 = 5947
+  sweeps_for 240 = 902
+  sweeps_for 256 = 743
+  sweeps_for 512 = 93
+  sweeps_for 768 = 28
+  sweeps_for 960 = 14
+  sweeps_for 1024 = 12
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30349584: <setup> in cluster <dcc> Done
+
+Job <setup> was submitted from host <hpclogin1> by user <s214422> in cluster <dcc> at Tue Nov 24 09:51:39 2026
+Job was executed on host(s) <32*n-62-12-7>, in queue <hpc>, as user <s214422> in cluster <dcc> at Thu Nov 26 06:48:56 2026
+</zhome/c3/1/167609> was used as the home directory.
+</zhome/c3/1/167609/02616-project2> was used as the working directory.
+Started at Thu Nov 26 06:48:56 2026
+Terminated at Thu Nov 26 06:55:51 2026
+Results reported at Thu Nov 26 06:55:51 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash
+#BSUB -J setup
+#BSUB -q hpc
+#BSUB -n 32
+#BSUB -R "span[ptile=32]"
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -R "rusage[mem=10GB]"
+#BSUB -M 10GB
+#BSUB -W 1:00
+#BSUB -o results/lsf_setup_%J.out
+#BSUB -e results/lsf_setup_%J.err
+# Job 00 - setup, 1 node.
+#   1. environment and lscpu
+#   2. correctness: every split of P = 32 against the sequential code
+#   3. calibration: one rank, N = 960, 5 sweeps, 3 times -> R1_MLUPS (median)
+#      written to hpc/calibration.env, which sets the sweep counts of all other jobs
+cd "${LS_SUBCWD:-$PWD}" && source hpc/config.sh
+job_init setup 1 32
+
+run_check 32 "$MAP_BLOCK" || exit 1    # no calibration (and no dependent jobs) if wrong
+
+for rep in 1 2 3; do
+    run_case calib single 1 "$MAP_SPREAD" auto 960 5 "$rep"
+done
+[ -n "$DRY_RUN" ] && exit 0
+
+r1=$(grep -h '^CSV,calib' "$OUT_DIR"/calib_*.out | cut -d, -f16 | sort -g | sed -n 2p)
+if [ -n "$r1" ]; then
+    echo "R1_MLUPS=$r1" > hpc/calibration.env
+    echo "Calibration: R1_MLUPS=$r1 Mlup/s (written to hpc/calibration.env)"
+    for n in 16 32 64 128 240 256 512 768 960 1024; do
+        echo "  sweeps_for $n = $(R1_MLUPS=$r1 sweeps_for $n)"
+    done
+else
+    echo "Calibration FAILED, see $OUT_DIR" >&2
+    exit 1
+fi
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   488.00 sec.
+    Max Memory :                                 33045 MB
+    Average Memory :                             22402.17 MB
+    Total Requested Memory :                     327680.00 MB
+    Delta Memory :                               294635.00 MB
+    Max Swap :                                   -
+    Max Processes :                              5
+    Max Threads :                                12
+    Run time :                                   415 sec.
+    Turnaround time :                            162252 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <results/lsf_setup_30349584.err> for stderr output of this job.
+
