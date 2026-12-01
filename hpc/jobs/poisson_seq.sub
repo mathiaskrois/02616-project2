@@ -1,0 +1,36 @@
+#!/bin/bash
+# Sequential study for Project 2 (one rank). Same CPU type and queue as the parallel experiments.
+# Queue hpc does not accept -x, so all 32 slots of the node are reserved (no other job can share
+# the node) and only ONE rank is used.
+#
+#     bsub < poisson_seq.sub
+#
+# Needs Poisson_modular.py and poisson_sequential_study.py in the submit folder.
+#BSUB -J poisson_seq
+#BSUB -o poisson_seq_%J.out
+#BSUB -e poisson_seq_%J.err
+#BSUB -q hpc
+#BSUB -R "select[model == XeonGold6226R]"
+#BSUB -n 32
+#BSUB -R "span[hosts=1]"
+#BSUB -W 01:00
+#BSUB -R "rusage[mem=2GB]"
+
+module load matplotlib/3.10.3-numpy-2.3.1-python-3.12.11
+
+export OMP_NUM_THREADS=1                  # keep NumPy/BLAS single-threaded (sequential baseline)
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+
+# --- record the hardware: the report must state the CPU type ---
+echo "Host: $(hostname)"
+lscpu | grep -E "Model name|Socket|Core|Thread|L2|L3"
+echo
+
+python3 poisson_sequential_study.py \
+    --conv_Ns 8 16 32 48 64 \
+    --perf_Ns 16 32 64 128 192 256 \
+    --tol 1e-9 \
+    --perf_seconds 5 \
+    --repeats 3 \
+    --outdir results_seq

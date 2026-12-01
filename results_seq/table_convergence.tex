@@ -1,0 +1,16 @@
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & $\Delta$ & Iterations & Time [s] & Max error \\
+\midrule
+8 & 0.2222 & 74 & 0.01 & $3.98\cdot 10^{-2}$ \\
+16 & 0.1176 & 259 & 0.02 & $1.13\cdot 10^{-2}$ \\
+32 & 0.0606 & 918 & 0.29 & $3.02\cdot 10^{-3}$ \\
+48 & 0.0408 & 1933 & 2.19 & $1.37\cdot 10^{-3}$ \\
+64 & 0.0308 & 3283 & 8.48 & $7.78\cdot 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\caption{Sequential Jacobi solver run to convergence (stop criterion: maximum change between iterates below $1\cdot 10^{-9}$).}
+\label{tab:seq_convergence}
+\end{table}
