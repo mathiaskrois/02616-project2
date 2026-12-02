@@ -1,0 +1,17 @@
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ & Memory [MB] & Sweeps & Time [s] & Mlup/s & GB/s (est.) \\
+\midrule
+16 & 0.1 & 83963 & 3.94 & 87.2 & 5.58 \\
+32 & 0.9 & 17754 & 4.21 & 138.3 & 8.85 \\
+64 & 6.9 & 1737 & 3.49 & 130.6 & 8.36 \\
+128 & 52.7 & 141 & 4.71 & 62.8 & 4.02 \\
+192 & 175.2 & 35 & 4.90 & 50.5 & 3.23 \\
+256 & 412.2 & 14 & 4.72 & 49.8 & 3.18 \\
+\bottomrule
+\end{tabular}
+\caption{Sequential performance for a fixed number of sweeps (median of repeated runs). Bandwidth estimated as Mlup/s $\times$ 64~B.}
+\label{tab:seq_performance}
+\end{table}

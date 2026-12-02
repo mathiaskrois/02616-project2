@@ -1,0 +1,16 @@
+{
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz",
+    "host": "n-62-11-68",
+    "python": "3.12.11",
+    "numpy": "2.3.1",
+    "date": "2026-11-26 14:40:19",
+    "tol": 1e-09,
+    "bytes_per_lup": 64
+  },
+  "convergence": {
+    "observed_order_error_vs_h": 1.9901190308121794,
+    "iterations_vs_N_exponent": 1.824008630332959,
+    "all_converged": true
+  }
+}
