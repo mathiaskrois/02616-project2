@@ -15,6 +15,8 @@ for the plots. On the DTU HPC cluster we used the modules
 | `Poisson_modular.py` | sequential Jacobi solver |
 | `Poisson_parallel.py` | parallel Jacobi solver (Cartesian communicator, halo exchange) |
 | `check_parallel.py` | compares the parallel and the sequential solver for every split of the ranks |
+| `poisson_sequential_study.py` | sequential study in the report: convergence, error against the exact solution, slice (uses `Poisson_modular.py`) |
+| `results_seq/` | output of the sequential study, see `results_seq/README.md` |
 | `hpc/` | LSF job scripts for the experiments and the scripts that collect and plot the results, see `hpc/README.md` |
 | `results/` | output of the runs used in the report (`summary.csv`, `stream.csv`, one `.out` file per run) |
 | `experiment_plan/make_report_figures.py` | the hardware, roofline and decomposition figures in the report |
@@ -57,7 +59,15 @@ It prints `OK` or `FAIL` for every split and `ALL OK` at the end.
 
 ## Experiments and figures
 
-The experiments were run with LSF on DTU HPC (Intel Xeon Gold 6226R nodes). `hpc/README.md`
+The sequential study (table, convergence and slice figures in the report) is run with
+
+```bash
+python poisson_sequential_study.py --outdir results_seq
+```
+
+or on the cluster from the project folder with `bsub < hpc/jobs/poisson_seq.sub`.
+
+The parallel experiments were run with LSF on DTU HPC (Intel Xeon Gold 6226R nodes). `hpc/README.md`
 describes how to submit the jobs. After the jobs have finished:
 
 ```bash
