@@ -83,7 +83,7 @@ time per sweep etc.) and `results/stream.csv`.
 
 ## Fallback: everything on 24 core nodes
 
-If `two_nodes` or `three_nodes` hasn't run by Sunday 29 Nov evening, run the whole plan again on
+Not used for the report: the main runs above all finished. If `two_nodes` or `three_nodes` cannot run, the whole plan can run again on
 XeonE5_2650v4 nodes (2 x 12 cores, often free; only the 85 nodes w 251 GB) so all results come
 from one node type. Same sweep rule, 24 / 48 / 72 ranks instead of 32 / 64 / 96, exp 2 at
 N = 72 x (1, 2, 4, 8) so every split divides N, round robin as a grid rank file (every neighbour
